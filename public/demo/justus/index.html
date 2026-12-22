@@ -16,7 +16,7 @@ h1{font-size:clamp(2.75rem,5.7vw,5.4rem);letter-spacing:-.02em}h2{font-size:clam
 .concept{background:#fff;color:var(--soft);font-size:15px;padding:7px 0;text-align:center}
 .hero{position:relative;background:var(--navy);color:#fff;overflow:hidden}
 .hero>.ph{position:absolute;inset:0 0 0 36%}
-.hero>.ph:after{pointer-events:none;content:"";position:absolute;inset:-1px -1px -1px -3px;background:linear-gradient(90deg,#0a1f1a 0,#0a1f1ab8 22%,#0a1f1a00 55%),linear-gradient(0deg,#0a1f1acc 0,#0a1f1a00 34%)}
+.hero>.ph:after{pointer-events:none;content:"";position:absolute;inset:-1px -1px -1px -3px;background:linear-gradient(90deg,#0a1f1a 0,#0a1f1ab8 22%,#0a1f1a00 55%),linear-gradient(0deg,#0a1f1acc 0,#0a1f1a00 34%),linear-gradient(180deg,#0a1f1ae0 0,#0a1f1a90 13%,#0a1f1a00 32%)}
 .hero .w{position:relative}
 header{display:flex;align-items:center;justify-content:space-between;padding-block:24px}
 .logo{font:400 2rem/1 Gloock,Georgia,serif;text-decoration:none;display:flex;align-items:center;gap:12px}
@@ -32,12 +32,12 @@ section.svc{padding-block:112px 120px}.svc{background:#fff}.head{display:flex;ju
 .c{position:relative;overflow:hidden;border-radius:3px;color:#fff;background:var(--navy)}
 .c:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a1f1af2 0,#0a1f1aa6 32%,#0a1f1a00 68%)}
 .c div{position:absolute;inset:auto 24px 22px;z-index:1}.c p{margin:8px 0 0;line-height:1.4;font-size:17px;color:#e2e9e4}.c.tall{grid-row:span 2}
-.leak{background:var(--mist)}.leak .in{display:grid;grid-template-columns:5fr 6fr;min-height:640px}
+.leak{background:var(--navy);color:#fff}.leak .in{display:grid;grid-template-columns:5fr 6fr;min-height:640px}
 .leak .pic{position:relative;min-height:380px}.leak .pic img{position:absolute;inset:0}
 .leak .tx{padding:96px max(28px,calc((100vw - 1240px)/2 + 28px)) 96px 72px}
 .leak ol{list-style:none;margin:36px 0 34px;padding:0;counter-reset:n}
 .leak li{counter-increment:n;display:grid;grid-template-columns:56px 1fr;padding-bottom:24px}
-.leak li:before{content:counter(n);font:400 2.7rem/1 Gloock,Georgia,serif;color:var(--blue)}.leak li b{display:block;font-weight:600;font-size:1.2rem}
+.leak li:before{content:counter(n);font:400 2.7rem/1 Gloock,Georgia,serif;color:var(--red)}.leak li b{display:block;font:400 1.6rem/1.2 Gloock,Georgia,serif;margin-bottom:6px}.leak li div{color:#cfdbd4}.leak li b{color:#fff}
 .rev{background:var(--red);color:#0a1f1a}.rev .w{display:grid;grid-template-columns:auto 1fr;gap:72px;align-items:center;padding-block:84px}
 .num{font:400 9.5rem/.8 Gloock,Georgia,serif}.stars{margin:24px 0 6px;width:190px;display:block}
 .rev p{font-size:1.25rem;max-width:44ch;margin:18px 0 22px}.rev a{font-weight:600;text-underline-offset:6px}
@@ -48,7 +48,7 @@ footer{background:var(--navy);color:#bccbc3;padding-block:38px 44px;font-size:16
 #w{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes up{from{opacity:0;transform:translateY(26px)}}
 .say>*{animation:up .9s cubic-bezier(.16,1,.3,1) both}.say p{animation-delay:.12s}.say .acts{animation-delay:.24s}
-img{filter:grayscale(1) contrast(1.1)}.c img{transition:transform 1.4s cubic-bezier(.16,1,.3,1),filter .9s}@media(hover:hover){.c:hover img{transform:scale(1.07);filter:none}}
+img{filter:grayscale(1) sepia(.2) contrast(1.1)}.c img{transition:transform 1.4s cubic-bezier(.16,1,.3,1),filter .9s}@media(hover:hover){.c:hover img{transform:scale(1.07);filter:none}}
 .steps{display:grid;grid-template-columns:92px 1fr;gap:26px;margin:36px 0 34px}.leak .steps ol{margin:6px 0 0}.steps svg{height:100%;width:92px;min-height:380px}
 @media(max-width:900px){body{font-size:17px}.w{padding-inline:20px}nav a:not(.btn){display:none}nav .btn{display:none}
 .hero>.ph{position:relative;inset:auto;height:300px}.hero>.ph:after{background:linear-gradient(0deg,#0a1f1a 0,#0a1f1a00 45%)}.hero{display:flex;flex-direction:column}.hero>.w{order:1}.hero>.ph{order:0}
@@ -58,6 +58,9 @@ header{position:absolute;top:-300px;left:20px;right:20px;padding-block:18px;text
 .leak .in,.rev .w,.visit{grid-template-columns:1fr;gap:0}.leak .tx{padding:52px 20px 56px}.rev .w{padding-block:60px;gap:32px}.num{font-size:7rem}
 .visit{padding-block:68px;gap:36px}.visit .photo{height:300px;order:-1}dl div{grid-template-columns:90px 1fr}
 .bar{display:block;position:fixed;inset:auto 0 0;z-index:9;background:var(--red);color:#0a1f1a;text-align:center;text-decoration:none;font-weight:600;font-size:1.2rem;padding:16px}footer{padding-bottom:96px}}
+@media(min-width:901px) and (min-height:680px) and (prefers-reduced-motion:no-preference){
+.leak{height:320vh}.leak .in{position:sticky;top:0;height:100vh;min-height:0;overflow:hidden}.leak .tx{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:40px}
+.leak .pic img{transform:scale(calc(1.28 - var(--p,0)*.28));transform-origin:62% 45%}.leak li{transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1);opacity:.28}.leak li.on{opacity:1;transform:translateX(10px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <div class="concept">Design concept by Buildsoft IT Solutions. Not the official Justus Plumbing website.</div>
@@ -79,7 +82,7 @@ header{position:absolute;top:-300px;left:20px;right:20px;padding-block:18px;text
 <section class="leak" id="leak"><div class="in"><div class="pic"><img loading="lazy" src="https://images.unsplash.com/photo-1542013936693-884638332954?w=1100&q=80" alt="Water splashing from a kitchen faucet"></div>
 <div class="tx"><h2>Water on the floor? Do this first.</h2><div class="steps"><svg id="pipe" viewBox="0 0 92 400" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><defs><linearGradient id="cu"><stop stop-color="#8a4a28"/><stop offset=".3" stop-color="#f0b088"/><stop offset=".55" stop-color="#c8764a"/><stop offset="1" stop-color="#7a3d20"/></linearGradient><clipPath id="gl"><rect x="34" y="92" width="24" height="270"/></clipPath></defs>
 <rect x="30" y="0" width="32" height="92" fill="url(#cu)"/><rect x="24" y="80" width="44" height="14" rx="3" fill="url(#cu)"/><rect x="24" y="360" width="44" height="14" rx="3" fill="url(#cu)"/><rect x="30" y="374" width="32" height="26" fill="url(#cu)"/>
-<rect x="32" y="93" width="28" height="268" fill="#fff" stroke="#b7c6bd" stroke-width="2"/><g clip-path="url(#gl)"><path id="wat" fill="#2f7f78"/></g><rect x="38" y="98" width="4" height="256" rx="2" fill="#ffffff90"/>
+<rect x="32" y="93" width="28" height="268" fill="#ffffff14" stroke="#ffffff55" stroke-width="2"/><g clip-path="url(#gl)"><path id="wat" fill="#7fc4bb"/></g><rect x="38" y="98" width="4" height="256" rx="2" fill="#ffffff90"/>
 <g id="wheel" transform="rotate(0 46 44)"><circle cx="46" cy="44" r="29" fill="none" stroke="#d42a26" stroke-width="9"/><path d="M46 15V73M17 44H75" stroke="#d42a26" stroke-width="7"/><circle cx="46" cy="44" r="8" fill="#8f1a17"/></g></svg><ol><li><div><b>Shut off the water</b>Turn the valve behind the fixture. If it won’t move, close the main valve for the house.</div></li><li><div><b>Drain the line</b>Open the lowest faucet in the house until it stops running.</div></li><li><div><b>Call the office</b>Tell us which fixture it is and whether the water is off.</div></li></ol></div><a class="btn" href="tel:+15802556687">Call 580-255-6687</a></div></div></section>
 <section class="rev"><div class="w"><div><div class="num">4.5</div><svg class="stars" viewBox="0 0 190 34" role="img" aria-label="4.5 out of 5 stars"><defs><linearGradient id="h"><stop offset=".5" stop-color="#0a1f1a"/><stop offset=".5" stop-color="#0a1f1a40"/></linearGradient><path id="s" d="M17 1l4.900 10.300 11.300 1.500-8.300 7.800 2.100 11.200L17 26.300 7 31.800l2.100-11.200L.8 12.800l11.300-1.500z"/></defs><g fill="#0a1f1a"><use href="#s"/><use href="#s" x="39"/><use href="#s" x="78"/><use href="#s" x="117"/></g><use href="#s" x="156" fill="url(#h)"/></svg>56 Google reviews</div>
 <div><h2>Quick work, fair prices, and people who call you back</h2><p>That’s what customers around Duncan mention in their Google reviews, from new toilets to last-minute house calls.</p><a href="https://www.google.com/maps/search/?api=1&query=Justus+Plumbing+Duncan+OK&query_place_id=ChIJrSUI5K5ErYcRlv7X695hG2Y" target="_blank" rel="noopener">Read the reviews on Google</a></div></div></section>
@@ -94,10 +97,10 @@ if(!/Sat|Sun/.test(p.weekday)&&+p.hour>=8&&+p.hour<17)document.getElementById("o
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 // Scroll closes the valve and drains the pipe
 (()=>{const wh=document.getElementById("wheel"),wa=document.getElementById("wat"),pi=document.getElementById("pipe");let cur=0;
-const goal=()=>{const b=pi.getBoundingClientRect();return Math.min(1,Math.max(0,(.75-b.top/innerHeight)/.63))};
+const sec=document.getElementById("leak"),li=[...sec.querySelectorAll("li")],pin=matchMedia("(min-width:901px) and (min-height:680px) and (prefers-reduced-motion:no-preference)");const goal=()=>{if(pin.matches){const q=sec.getBoundingClientRect();return Math.min(1,Math.max(0,-q.top/(q.height-innerHeight)))}const b=pi.getBoundingClientRect();return Math.min(1,Math.max(0,(.75-b.top/innerHeight)/.63))};
 const draw=t=>{const v=Math.min(1,cur/.35),d=Math.max(0,(cur-.3)/.7),y=96+d*262,a=calm?0:3.5*(1-d)+1;wh.setAttribute("transform",`rotate(${v*450} 46 44)`);
 let p=`M30 ${y}`;for(let x=30;x<=62;x+=4)p+=`L${x} ${(y+Math.sin(x/5+t/260)*a).toFixed(1)}`;wa.setAttribute("d",p+"V366H30Z")};
-const tick=t=>{const g=goal();cur+=(g-cur)*(calm?1:.09);const b=pi.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)draw(t);requestAnimationFrame(tick)};draw(0);requestAnimationFrame(tick)})();
+const tick=t=>{const g=goal();cur+=(g-cur)*(calm?1:.09);sec.style.setProperty("--p",cur.toFixed(3));const k=cur<.34?0:cur<.72?1:2;li.forEach((e,i)=>e.classList.toggle("on",i===k));const b=pi.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)draw(t);requestAnimationFrame(tick)};draw(0);requestAnimationFrame(tick)})();
 // Water surface over the hero photo
 (()=>{const c=document.getElementById("w"),im=document.getElementById("hi"),box=document.getElementById("ph"),gl=!calm&&c.getContext("webgl");if(!gl){c.remove();return}
 const go=()=>{const N=14,sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,q);gl.compileShader(o);return o},P=gl.createProgram();
