@@ -116,7 +116,7 @@ function Footer() {
           </div>
         </div>
         <div className="end meta">
-          <p>© {new Date().getFullYear()} {C.name}</p>
+          <p>© {Math.max(2027, new Date().getFullYear())} {C.name}</p>
           <p>We accept UPI, NEFT, RTGS and cards</p>
         </div>
       </div>

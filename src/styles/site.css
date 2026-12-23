@@ -60,7 +60,7 @@ button { cursor: pointer; }
 .top nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; color: var(--text-soft); text-decoration: none; border-radius: var(--r-pill); transition: color var(--fast) var(--ease); }
 .top nav a:hover { color: var(--text); }
 .top nav a[aria-current] { color: var(--text); font-weight: 600; }
-.top .btn { min-height: 2.75rem; padding-inline: 1.15rem; font-size: 0.9375rem; }
+.top .btn { min-height: 2.75rem; padding-inline: 1.15rem; font-size: 0.9375rem; white-space: nowrap; }
 .icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; background: none; border: 0; border-radius: 50%; }
 .icon-btn:hover { background: var(--bg-tint); }
 .icon-btn svg { width: 1.35rem; height: 1.35rem; }
