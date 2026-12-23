@@ -12,7 +12,9 @@ export type Sample = {
   paper: string;
 };
 
-const BASE: string = import.meta.env.VITE_SAMPLE_BASE || 'https://sohel7709.github.io/';
+const LIVE = 'https://sohel7709.github.io/';
+/** The preview build carries its own copies, because it may not frame other sites */
+const LOCAL: string | undefined = import.meta.env.VITE_SAMPLE_BASE;
 
 export const SAMPLES: Sample[] = [
   {
@@ -57,10 +59,15 @@ export const SAMPLES: Sample[] = [
   }
 ];
 
-export const sampleUrl = (id: Trade, name = '', city = '') => {
+const withName = (page: string, name: string, city: string) => {
   const q = new URLSearchParams();
   if (name) q.set('name', name);
   if (city) q.set('city', city);
   const s = q.toString();
-  return `${BASE}${id}-demo/${import.meta.env.VITE_SAMPLE_BASE ? 'index.html' : ''}${s ? `?${s}` : ''}`;
+  return s ? `${page}?${s}` : page;
 };
+
+export const sampleUrl = (id: Trade, name = '', city = '') => withName(`${LIVE}${id}-demo/`, name, city);
+
+export const frameUrl = (id: Trade, name = '', city = '') =>
+  LOCAL ? withName(`${LOCAL}${id}-demo/index.html`, name, city) : sampleUrl(id, name, city);

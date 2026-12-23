@@ -112,6 +112,7 @@ button { cursor: pointer; }
 .browser-bar strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .browser-bar .row { flex-wrap: nowrap; gap: 0; flex: none; }
 .browser-bar a, .browser-bar button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.7rem; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+.browser-bar .long { white-space: pre; }
 .browser-bar :focus-visible { outline-color: #ffb066; outline-offset: -3px; }
 @media (max-width: 599.98px) { .browser-bar .long { display: none; } .browser-bar a, .browser-bar button { padding: 0 0.5rem; } }
 .stage { position: relative; overflow: hidden; background: #0b1812; aspect-ratio: 1280 / 720; }

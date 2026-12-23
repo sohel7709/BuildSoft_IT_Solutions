@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SAMPLES, sampleUrl, type Trade } from '../data/samples';
+import { frameUrl, SAMPLES, sampleUrl, type Trade } from '../data/samples';
 import { Slice } from './Mark';
 
 /** Below this width the sample shows its own phone layout; above it, a scaled-down desktop. */
@@ -56,7 +56,7 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(new URL(url, window.location.href).href);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -117,7 +117,7 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
           {shown && box.w > 0 && (
             <iframe
               key={url}
-              src={url}
+              src={frameUrl(trade, shown.name, shown.city)}
               title={`Sample website for ${shown.name}`}
               className={status === 'ready' ? '' : 'wait'}
               onLoad={() => setStatus('ready')}
