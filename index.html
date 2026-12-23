@@ -20,6 +20,9 @@
         if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           var root = document.documentElement;
           root.classList.add('anim');
+          // On data saver or a very slow line, show a still instead of the opening film
+          var net = navigator.connection;
+          if (net && (net.saveData || /2g/.test(net.effectiveType))) root.classList.add('still');
           setTimeout(function () { if (!root.classList.contains('ready')) root.classList.remove('anim'); }, 5000);
         }
       })();

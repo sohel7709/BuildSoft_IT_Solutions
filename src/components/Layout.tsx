@@ -135,11 +135,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   // The chat button waits until the visitor has moved past the first screen
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 1.7);
+    const onScroll = () => setScrolled(window.scrollY > (document.querySelector<HTMLElement>('.film')?.offsetHeight ?? 0) + window.innerHeight * 1.2);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const m = metaFor(pathname);

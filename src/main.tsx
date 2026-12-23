@@ -5,6 +5,7 @@ import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/site.css';
 import './styles/motion.css';
+import './styles/film.css';
 import App from './App';
 
 const root = document.getElementById('root')!;

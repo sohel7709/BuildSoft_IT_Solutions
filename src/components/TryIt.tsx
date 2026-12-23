@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { frameUrl, SAMPLES, sampleUrl, type Trade } from '../data/samples';
-import { moving } from './Motion';
+import { moving, useSeen } from './Motion';
 import { Slice } from './Mark';
 
 /** Below this width the sample shows its own phone layout; above it, a scaled-down desktop. */
@@ -69,21 +69,24 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
 
   // The example name types itself again whenever the trade changes
   const [example, setExample] = useState(EXAMPLES.electrical);
+  const [seen, setSeen] = useState(false);
+  const form = useSeen<HTMLFormElement>(() => setSeen(true));
   const firstExample = useRef(true);
   useEffect(() => {
     const full = EXAMPLES[trade];
     if (!moving()) return setExample(full);
     setExample('');
+    if (!seen) return;
     let n = 0;
     let timer = 0;
     const type = () => {
       setExample(full.slice(0, ++n));
       if (n < full.length) timer = window.setTimeout(type, TYPE_MS);
     };
-    timer = window.setTimeout(type, firstExample.current ? 1300 : 150);
+    timer = window.setTimeout(type, firstExample.current ? 900 : 150);
     firstExample.current = false;
     return () => clearTimeout(timer);
-  }, [trade]);
+  }, [trade, seen]);
 
   // The white thumb sits under the chosen trade
   const picker = useRef<HTMLFieldSetElement>(null);
@@ -148,11 +151,17 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
   const contact = `/contact?sample=${trade}${shown ? `&business=${encodeURIComponent(shown.name)}` : ''}`;
 
   return (
-    <section className="hero" style={{ '--amb': sample.band } as React.CSSProperties} onPointerMove={light} onPointerLeave={(e) => e.currentTarget.removeAttribute('data-lit')}>
+    <section
+      id="try"
+      className="hero"
+      style={{ '--amb': sample.band } as React.CSSProperties}
+      onPointerMove={light}
+      onPointerLeave={(e) => e.currentTarget.removeAttribute('data-lit')}
+    >
       <div className="wrap">
         <div className="hero-in">
           {children}
-          <form className="try" onSubmit={submit} noValidate>
+          <form className="try" ref={form} data-r style={{ '--i': 5 } as React.CSSProperties} onSubmit={submit} noValidate>
             <fieldset className="chips" ref={picker} data-thumb={thumb ? '' : undefined} onPointerEnter={preload}>
               <legend className="sr">Your trade</legend>
               {thumb && <span className="thumb" style={thumb} aria-hidden="true" />}
@@ -197,7 +206,7 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
           </form>
         </div>
 
-        <div className="stage-in">
+        <div className="stage-in" data-r="tile">
           <div className="browser" ref={frame}>
             <div className="browser-bar">
               <strong>{title}</strong>

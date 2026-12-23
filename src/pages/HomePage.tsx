@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Film from '../components/Film';
 import TryIt from '../components/TryIt';
 import Estimator from '../components/Estimator';
 import { Words } from '../components/Motion';
@@ -33,10 +34,19 @@ export function Steps() {
 export default function HomePage() {
   return (
     <>
+      <Film>
+        <h1><Words>Open your business online</Words></h1>
+        <p className="lead">BuildSoft makes websites, apps and billing software for companies across India.</p>
+        <div className="row">
+          <a className="btn" href="#try">See it with your name</a>
+          <Link className="btn line" to="/pricing">Work out the price</Link>
+        </div>
+      </Film>
+
       <TryIt>
-        <h1><Words>See your business on a website we built</Words></h1>
-        <p className="lead">
-          BuildSoft makes websites, apps and billing software for companies across India. Pick a sample, type your name, and try the site as your customers would.
+        <h2 className="focus" data-r><Words>See your business on a website we built</Words></h2>
+        <p className="lead" data-r style={{ '--i': 3 } as React.CSSProperties}>
+          Pick a sample, type your name, and try the site as your customers would.
         </p>
       </TryIt>
 

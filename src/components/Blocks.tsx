@@ -20,7 +20,7 @@ export function Closing({ title = 'Tell us what you need', text = 'The first con
     <section className="close">
       <div className="wrap">
         <div>
-          <h2 data-r><Words>{title}</Words></h2>
+          <h2 className="focus" data-r><Words>{title}</Words></h2>
           <p className="lead" data-r style={{ marginTop: '1.25rem', '--i': 3 } as React.CSSProperties}>{text}</p>
         </div>
         <div className="row" data-r style={{ '--i': 5 } as React.CSSProperties}>
