@@ -1,12 +1,18 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { BrowserRouter, MemoryRouter } from 'react-router-dom';
+import '@fontsource-variable/anek-latin/wdth.css';
+import './styles/tokens.css';
+import './styles/site.css';
 import App from './App';
 
-const container = document.getElementById('root');
-if (!container) throw new Error('Root container not found');
-const root = createRoot(container);
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const root = document.getElementById('root')!;
+
+// The preview build runs inside a frame that has no real addresses of its own.
+if (import.meta.env.VITE_PREVIEW) {
+  createRoot(root).render(<MemoryRouter><App /></MemoryRouter>);
+} else {
+  const app = <BrowserRouter><App /></BrowserRouter>;
+  if (root.firstElementChild) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+}

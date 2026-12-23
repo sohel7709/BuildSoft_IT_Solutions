@@ -1,60 +1,36 @@
-import React, { useEffect, useState } from 'react';
-import { HashRouter, Routes, Route } from 'react-router-dom';
-import AppShell from './app/AppShell';
-import { routes } from './app/routes';
-
-// Suppress the @types/react-router-dom v6 RouteProps issue: the typing doesn't include `key`
-// but the runtime component does. Cast to a permissive type to allow the key prop.
-const RouteAny = Route as unknown as React.ComponentType<{
-  key?: string;
-  path?: string;
-  element?: React.ReactNode;
-}>;
+import React from 'react';
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
+import ServicesPage from './pages/ServicesPage';
+import PortfolioPage from './pages/PortfolioPage';
+import CaseStudyPage from './pages/CaseStudyPage';
+import PricingPage from './pages/PricingPage';
+import ContactPage from './pages/ContactPage';
+import BlogPage from './pages/BlogPage';
+import BlogPostPage from './pages/BlogPostPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { PrivacyPage, RefundPage, TermsPage } from './pages/LegalPages';
 
 export default function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window !== 'undefined') {
-      return (
-        (localStorage.getItem('theme') as 'light' | 'dark' | null) ||
-        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      );
-    }
-    return 'light';
-  });
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
-
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
-
-  // IMPORTANT: must use `window.location.hash =` (not pushState) so HashRouter's
-  // hashchange listener fires and re-renders the matched route. pushState mutates
-  // the URL but does not emit the event HashRouter subscribes to.
-  const navigate = (path: string) => {
-    const target = `#${path}`;
-    if (window.location.hash !== target) {
-      window.location.hash = target;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <HashRouter>
-      <AppShell theme={theme} toggleTheme={toggleTheme} navigate={navigate}>
-        <Routes>
-          {routes.map((r) => (
-            <RouteAny key={r.path} path={r.path} element={r.element} />
-          ))}
-        </Routes>
-      </AppShell>
-    </HashRouter>
+    <Layout>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/portfolio" element={<PortfolioPage />} />
+        <Route path="/portfolio/:id" element={<CaseStudyPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:id" element={<BlogPostPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/refund" element={<RefundPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Layout>
   );
 }

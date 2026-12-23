@@ -1,205 +1,153 @@
-import React from 'react';
-import PageHeader from '../components/ui/PageHeader';
-import FadeIn from '../components/ui/FadeIn';
-import { CheckCircle2, Mail, MapPin, Phone, Send, Shield, X } from 'lucide-react';
-import { useSEO } from './_internal/useSEOAdapter';
-import { COMPANY_INFO } from '../data/content';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { PageHead } from '../components/Blocks';
+import { COMPANY_INFO as C, SERVICES, telLink, waLink } from '../data/content';
+import { estimate, isProjectType, MAX_PAGES, PROJECT_TYPES, rupees } from '../data/pricing';
+import { SAMPLES } from '../data/samples';
+
+type Field = 'name' | 'phone' | 'email' | 'message';
+type Values = Record<Field, string>;
+
+const EMPTY: Values = { name: '', phone: '', email: '', message: '' };
+const DRAFT = 'contact-draft';
+
+const RULES: Record<Field, (v: string) => string> = {
+  name: (v) => (v.trim() ? '' : 'Tell us your name so we know who to ask for.'),
+  phone: (v) => (/^\+?\d{10,15}$/.test(v.replace(/[\s()-]/g, '')) ? '' : 'Enter a phone number with at least 10 digits, like 98765 43210.'),
+  email: (v) => (!v.trim() || /^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'Enter an email like name@company.com, or leave this empty.'),
+  message: (v) => (v.trim() ? '' : 'Write a line or two about what you need.')
+};
+
+/** What the visitor was looking at before they came here, in words. */
+const contextFrom = (q: URLSearchParams) => {
+  const type = q.get('type');
+  const pages = Math.min(MAX_PAGES, Math.max(1, parseInt(q.get('pages') || '', 10) || 0));
+  if (isProjectType(type)) return `Estimate: ${PROJECT_TYPES[type].label}, ${pages} ${pages === 1 ? 'page' : 'pages'}, ${rupees(estimate(type, pages))}`;
+  const sample = SAMPLES.find((s) => s.id === q.get('sample'));
+  const business = (q.get('business') || '').slice(0, 44);
+  if (sample) return `A website like the ${sample.trade.toLowerCase()} sample${business ? ` for ${business}` : ''}`;
+  const service = SERVICES.find((s) => s.id === q.get('service'));
+  return service ? `About: ${service.title}` : '';
+};
 
 export default function ContactPage() {
-  useSEO('Contact Us', 'Get in touch with BuildSoft IT Solutions.');
-  const [formState, setFormState] = React.useState<{ status: 'idle' | 'submitting' | 'success' | 'error'; message: string }>({
-    status: 'idle',
-    message: ''
-  });
+  const [query] = useSearchParams();
+  const [about, setAbout] = useState('');
+  const [values, setValues] = useState<Values>(EMPTY);
+  const [errors, setErrors] = useState<Partial<Values>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const form = useRef<HTMLFormElement>(null);
+  const done = useRef<HTMLHeadingElement>(null);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => setAbout(contextFrom(query)), [query]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+      if (saved) setValues({ ...EMPTY, ...saved });
+    } catch { /* no draft to restore */ }
+  }, []);
+  useEffect(() => { if (status === 'sent') done.current?.focus(); }, [status]);
+
+  const change = (k: Field, v: string) => {
+    const next = { ...values, [k]: v };
+    setValues(next);
+    setErrors((e) => ({ ...e, [k]: '' }));
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(next)); } catch { /* storage is off */ }
+  };
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormState({ status: 'submitting', message: '' });
-
-    const formData = new FormData(e.currentTarget);
-
-    // Honeypot
-    if (formData.get('_honey') !== '') {
-      setFormState({ status: 'success', message: 'Message sent!' });
+    if (status === 'sending') return;
+    const found: Partial<Values> = {};
+    (Object.keys(RULES) as Field[]).forEach((k) => { found[k] = RULES[k](values[k]); });
+    setErrors(found);
+    const firstBad = (Object.keys(RULES) as Field[]).find((k) => found[k]);
+    if (firstBad) {
+      form.current?.querySelector<HTMLElement>(`#${firstBad}`)?.focus();
       return;
     }
+    const trap = new FormData(form.current!).get('_honey');
+    if (trap) return setStatus('sent');
 
-    formData.append('access_key', 'cc683032-0f75-42d3-bb91-5caf2be6a727');
-
+    setStatus('sending');
+    const body = new FormData();
+    body.append('access_key', 'cc683032-0f75-42d3-bb91-5caf2be6a727');
+    body.append('subject', `New enquiry from ${values.name.trim()}`);
+    body.append('Name', values.name.trim());
+    body.append('Phone', values.phone.trim());
+    if (values.email.trim()) body.append('Email', values.email.trim());
+    if (about) body.append('Interested in', about);
+    body.append('Message', values.message.trim());
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: formData
-      });
-      const data = await response.json();
-      if (data.success) {
-        setFormState({
-          status: 'success',
-          message:
-            'Thank you! Your message has been successfully sent. Our team will contact you within 24 hours.'
-        });
-        (e.currentTarget as HTMLFormElement).reset();
-      } else {
-        setFormState({ status: 'error', message: data.message || 'Something went wrong. Please try again.' });
-      }
+      const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      try { sessionStorage.removeItem(DRAFT); } catch { /* storage is off */ }
+      setValues(EMPTY);
+      setStatus('sent');
     } catch {
-      setFormState({ status: 'error', message: 'Network error. Please check your internet connection and try again.' });
+      setStatus('failed');
     }
   };
 
+  const field = (k: Field) => ({
+    id: k,
+    name: k,
+    value: values[k],
+    'aria-invalid': !!errors[k] || undefined,
+    'aria-describedby': errors[k] ? `${k}-err` : undefined,
+    onBlur: () => setErrors((e) => ({ ...e, [k]: values[k] ? RULES[k](values[k]) : '' })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change(k, e.target.value)
+  });
+  const err = (k: Field) => errors[k] && <p className="err" id={`${k}-err`} role="alert">{errors[k]}</p>;
+  const asWhatsApp = waLink([`Hi BuildSoft, this is ${values.name.trim()}.`, about, values.message.trim()].filter(Boolean).join('\n'));
+
   return (
-    <div>
-      <PageHeader title="Contact Us" subtitle="Let's discuss how we can help your business scale with reliable technology." />
+    <>
+      <PageHead title="Tell us what you need">
+        A rough idea is enough. We call you back, talk it through for free and send a written estimate.
+      </PageHead>
+      <div className="wrap two" style={{ paddingBottom: 'var(--s9)', gridTemplateColumns: undefined }}>
+        <dl className="ways">
+          <div><dt>WhatsApp</dt><dd><a href={waLink()} target="_blank" rel="noopener noreferrer">Start a chat</a></dd></div>
+          <div><dt>Phone</dt><dd><a href={telLink(C.phone1)}>{C.phone1}</a><br /><a href={telLink(C.phone2)}>{C.phone2}</a></dd></div>
+          <div><dt>Email</dt><dd><a href={`mailto:${C.email}`}>{C.email}</a></dd></div>
+          <div>
+            <dt>Office</dt>
+            <dd>{C.address}, {C.city}<br />
+              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${C.address}, ${C.city}`)}`} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+            </dd>
+          </div>
+        </dl>
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-          <FadeIn direction="right">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-6 sm:mb-8">Get in Touch</h2>
-              <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 mb-8 sm:mb-10 leading-relaxed font-medium">
-                Whether you have a fully fleshed-out project spec or just an idea, we'd love to hear from you. We provide{' '}
-                <span className="font-bold text-gray-900 dark:text-white">free technical consultations</span> and upfront cost estimates.
-              </p>
-
-              <div className="space-y-4 sm:space-y-6">
-                <div className="group flex items-start sm:items-center p-5 sm:p-6 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-3xl hover:border-blue-200 dark:hover:border-blue-500 hover:shadow-lg transition-all">
-                  <div className="flex-shrink-0 bg-blue-50 dark:bg-slate-700 p-3 sm:p-4 rounded-2xl text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-500 transition-colors border border-blue-100 dark:border-slate-600 group-hover:border-transparent mt-1 sm:mt-0">
-                    <MapPin className="w-6 h-6 sm:w-7 sm:h-7" />
-                  </div>
-                  <div className="ml-4 sm:ml-6">
-                    <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Our Office</h3>
-                    <p className="mt-1 text-sm sm:text-base text-gray-600 dark:text-gray-400 whitespace-pre-line font-medium">
-                      {COMPANY_INFO.address}
-                      {'\n'}
-                      {COMPANY_INFO.city}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="group flex items-start sm:items-center p-5 sm:p-6 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-3xl hover:border-blue-200 dark:hover:border-blue-500 hover:shadow-lg transition-all">
-                  <div className="flex-shrink-0 bg-blue-50 dark:bg-slate-700 p-3 sm:p-4 rounded-2xl text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-500 transition-colors border border-blue-100 dark:border-slate-600 group-hover:border-transparent mt-1 sm:mt-0">
-                    <Phone className="w-6 h-6 sm:w-7 sm:h-7" />
-                  </div>
-                  <div className="ml-4 sm:ml-6 flex-grow">
-                    <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Call Us</h3>
-                    <div className="mt-1 flex flex-col sm:flex-row sm:space-x-4">
-                      <a href={`tel:${COMPANY_INFO.phone1}`} className="text-sm sm:text-base text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 font-bold transition-colors">{COMPANY_INFO.phone1}</a>
-                      <a href={`tel:${COMPANY_INFO.phone2}`} className="text-sm sm:text-base text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 font-bold transition-colors">{COMPANY_INFO.phone2}</a>
-                    </div>
-                  </div>
-                  <div className="hidden sm:block text-xs font-bold bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 px-3 py-1 rounded-full border border-green-200 dark:border-green-800/50 whitespace-nowrap">Open Now</div>
-                </div>
-
-                <div className="group flex items-start sm:items-center p-5 sm:p-6 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-3xl hover:border-blue-200 dark:hover:border-blue-500 hover:shadow-lg transition-all">
-                  <div className="flex-shrink-0 bg-blue-50 dark:bg-slate-700 p-3 sm:p-4 rounded-2xl text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-500 transition-colors border border-blue-100 dark:border-slate-600 group-hover:border-transparent mt-1 sm:mt-0">
-                    <Mail className="w-6 h-6 sm:w-7 sm:h-7" />
-                  </div>
-                  <div className="ml-4 sm:ml-6">
-                    <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Email</h3>
-                    <p className="mt-1">
-                      <a
-                        href={`mailto:${COMPANY_INFO.email}`}
-                        className="text-sm sm:text-base text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 font-bold transition-colors break-all"
-                      >
-                        {COMPANY_INFO.email}
-                      </a>
-                    </p>
-                  </div>
-                </div>
+        {status === 'sent' ? (
+          <div className="f" role="status">
+            <h2 ref={done} tabIndex={-1} style={{ outline: 'none' }}>We’ve got your message</h2>
+            <p className="lead">We’ll contact you within 24 hours. If it’s urgent, call <a href={telLink(C.phone1)}>{C.phone1}</a>.</p>
+            <p><button className="btn line" type="button" onClick={() => setStatus('idle')}>Write another message</button></p>
+          </div>
+        ) : (
+          <form className="f" ref={form} onSubmit={submit} noValidate>
+            {about && (
+              <div className="note">
+                <p>{about}</p>
+                <button type="button" onClick={() => setAbout('')} aria-label="Remove this from the message">Remove</button>
               </div>
-            </div>
-          </FadeIn>
-
-          <FadeIn delay={200} direction="left">
-            <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 md:p-12 rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] dark:shadow-none border border-gray-200 dark:border-slate-700 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-purple-600" />
-
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-6 sm:mb-8">Send us a message</h3>
-
-              {formState.status === 'success' ? (
-                <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800/50 text-green-800 dark:text-green-300 p-6 sm:p-8 rounded-3xl flex flex-col items-center text-center animate-fade-in">
-                  <CheckCircle2 className="w-12 h-12 sm:w-16 sm:h-16 mb-4 text-green-600 dark:text-green-400 flex-shrink-0" />
-                  <p className="text-xl sm:text-2xl font-black mb-2 text-gray-900 dark:text-white">Message Sent!</p>
-                  <p className="text-sm sm:text-base font-medium">{formState.message}</p>
-                  <button
-                    onClick={() => setFormState({ status: 'idle', message: '' })}
-                    className="mt-6 sm:mt-8 px-6 py-2 bg-white dark:bg-slate-800 border border-green-200 dark:border-green-800/50 rounded-xl text-green-700 dark:text-green-400 font-bold hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors shadow-sm text-sm sm:text-base"
-                    type="button"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-                  <input type="text" name="_honey" className="hidden" style={{ display: 'none' }} />
-                  <input type="checkbox" name="botcheck" className="hidden" style={{ display: 'none' }} />
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                    <div>
-                      <label htmlFor="first-name" className="block text-sm font-bold text-gray-800 dark:text-gray-300 mb-1.5 sm:mb-2">First name</label>
-                      <input id="first-name" type="text" name="First Name" required className="block w-full rounded-2xl border-gray-200 dark:border-slate-700 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 border-2 p-3.5 sm:p-4 bg-gray-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-900 transition-all hover:border-gray-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base text-gray-900 dark:text-white" />
-                    </div>
-                    <div>
-                      <label htmlFor="last-name" className="block text-sm font-bold text-gray-800 dark:text-gray-300 mb-1.5 sm:mb-2">Last name</label>
-                      <input id="last-name" type="text" name="Last Name" required className="block w-full rounded-2xl border-gray-200 dark:border-slate-700 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 border-2 p-3.5 sm:p-4 bg-gray-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-900 transition-all hover:border-gray-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base text-gray-900 dark:text-white" />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-bold text-gray-800 dark:text-gray-300 mb-1.5 sm:mb-2">Email address</label>
-                      <input id="email" type="email" name="Email" required className="block w-full rounded-2xl border-gray-200 dark:border-slate-700 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 border-2 p-3.5 sm:p-4 bg-gray-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-900 transition-all hover:border-gray-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base text-gray-900 dark:text-white" />
-                    </div>
-                    <div>
-                      <label htmlFor="phone" className="block text-sm font-bold text-gray-800 dark:text-gray-300 mb-1.5 sm:mb-2">Mobile number</label>
-                      <input id="phone" type="tel" name="Phone" required pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number" className="block w-full rounded-2xl border-gray-200 dark:border-slate-700 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 border-2 p-3.5 sm:p-4 bg-gray-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-900 transition-all hover:border-gray-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base text-gray-900 dark:text-white" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="company" className="block text-sm font-bold text-gray-800 dark:text-gray-300 mb-1.5 sm:mb-2">
-                      Company name <span className="text-gray-400 dark:text-gray-500 font-medium">(Optional)</span>
-                    </label>
-                    <input id="company" type="text" name="Company" className="block w-full rounded-2xl border-gray-200 dark:border-slate-700 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 border-2 p-3.5 sm:p-4 bg-gray-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-900 transition-all hover:border-gray-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base text-gray-900 dark:text-white" />
-                  </div>
-
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-bold text-gray-800 dark:text-gray-300 mb-1.5 sm:mb-2">Project details</label>
-                    <textarea id="message" name="Message" rows={4} required placeholder="Tell us about your requirements, timeline, and budget..." className="block w-full rounded-2xl border-gray-200 dark:border-slate-700 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 border-2 p-3.5 sm:p-4 resize-none bg-gray-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-900 transition-all hover:border-gray-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base text-gray-900 dark:text-white" />
-                  </div>
-
-                  {formState.status === 'error' && (
-                    <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 p-3 sm:p-4 rounded-2xl text-xs sm:text-sm font-bold border border-red-200 dark:border-red-800/50 flex items-center">
-                      <X className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" /> {formState.message}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={formState.status === 'submitting'}
-                    className="w-full flex justify-center py-3.5 sm:py-4 px-4 border border-transparent rounded-2xl shadow-md text-base sm:text-lg font-black text-white bg-blue-600 hover:bg-blue-700 focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed transition-all hover:-translate-y-1 active:scale-95"
-                  >
-                    {formState.status === 'submitting' ? (
-                      <span className="flex items-center">
-                        <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 sm:mr-3" /> Sending...
-                      </span>
-                    ) : (
-                      <span className="flex items-center">
-                        Send Message <Send className="w-4 h-4 sm:w-5 sm:h-5 ml-2" />
-                      </span>
-                    )}
-                  </button>
-
-                  <p className="text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 text-center mt-4 sm:mt-6 flex justify-center items-center uppercase tracking-wider">
-                    <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1.5 text-green-500" /> 100% Secure & Confidential
-                  </p>
-                </form>
-              )}
-            </div>
-          </FadeIn>
-        </div>
+            )}
+            <div className="field-row"><label htmlFor="name">Your name</label><input {...field('name')} autoComplete="name" required />{err('name')}</div>
+            <div className="field-row"><label htmlFor="phone">Phone or WhatsApp number</label><input {...field('phone')} type="tel" inputMode="tel" autoComplete="tel" required />{err('phone')}</div>
+            <div className="field-row"><label htmlFor="email">Email <span className="soft">(optional)</span></label><input {...field('email')} type="email" autoComplete="email" />{err('email')}</div>
+            <div className="field-row"><label htmlFor="message">What do you need?</label><textarea {...field('message')} rows={5} required />{err('message')}</div>
+            <div className="trap" aria-hidden="true"><label>Leave this empty<input name="_honey" tabIndex={-1} autoComplete="off" /></label></div>
+            {status === 'failed' && (
+              <p className="err" role="alert">
+                Your message didn’t go through. It’s still here, so try again or <a href={asWhatsApp} target="_blank" rel="noopener noreferrer">send it on WhatsApp</a>.
+              </p>
+            )}
+            <div><button className="btn" type="submit" aria-disabled={status === 'sending'}>{status === 'sending' ? 'Sending your message' : 'Send message'}</button></div>
+          </form>
+        )}
       </div>
-    </div>
+    </>
   );
 }
-

@@ -1,87 +1,91 @@
 export const COMPANY_INFO = {
-  name: 'BuildSoft IT Solution',
-  address: 'B-5 Shivyatan complex, Somalwada square',
+  name: 'BuildSoft IT Solutions',
+  address: 'B-5 Shivyatan Complex, Somalwada Square',
   city: 'Nagpur, 440025',
   phone1: '+91 7420962807',
   phone2: '+91 9730708652',
   email: 'contact@buildsoftit.com',
-  supportEmail: 'contact@buildsoftit.com',
-  shortDesc: 'Empowering Indian businesses with scalable, robust, and innovative digital solutions.',
-  waNumber: '919730708652'
+  waNumber: '919730708652',
+  url: 'https://buildsoftit.com'
 };
 
-export type ServiceIconKey =
-  | 'Globe'
-  | 'Smartphone'
-  | 'Code'
-  | 'PenTool'
-  | 'Server'
-  | 'Shield';
+export const waLink = (text = 'Hi BuildSoft, I would like to discuss a project.') =>
+  `https://wa.me/${COMPANY_INFO.waNumber}?text=${encodeURIComponent(text)}`;
 
-export const SERVICES: Array<{
+export const telLink = (phone: string) => `tel:${phone.replace(/\s/g, '')}`;
+
+export type ServiceIconKey = 'Globe' | 'Smartphone' | 'Code' | 'PenTool' | 'Server' | 'Shield';
+
+export type Service = {
   id: string;
   iconKey: ServiceIconKey;
   title: string;
   shortDesc: string;
   fullDesc: string;
-}> = [
+  /** Which estimator option this maps to, when we can show a starting price */
+  estimate?: 'static' | 'ecommerce' | 'webapp';
+};
+
+export const SERVICES: Service[] = [
   {
     id: 'web-dev',
     iconKey: 'Globe',
-    title: 'Web Development',
-    shortDesc: 'Custom, responsive websites with secure payment integrations.',
+    title: 'Websites and online shops',
+    shortDesc: 'Fast sites that work well on a phone, with UPI and card payments when you sell online.',
     fullDesc:
-      'We build high-performance, scalable web applications tailored to your business. From e-commerce platforms with seamless UPI/Razorpay integrations to enterprise portals, our solutions are designed for speed, security, and mobile-first users.'
+      'From a five-page site for your business to a full online shop. We connect Razorpay, PhonePe or Paytm so customers can pay by UPI, and we build for people on their phones first, because that is how most of them will find you.',
+    estimate: 'static'
   },
   {
     id: 'app-dev',
     iconKey: 'Smartphone',
-    title: 'Mobile App Development',
-    shortDesc: 'Native and cross-platform apps for iOS and Android.',
+    title: 'Mobile apps',
+    shortDesc: 'One app for Android and iPhone, built with Flutter or React Native.',
     fullDesc:
-      "Engage your customers on the go. We specialize in React Native and Flutter for cost-effective cross-platform efficiency, ensuring your app runs smoothly on all devices while accessing native features like GPS and Push Notifications."
+      'We usually build once with Flutter or React Native and release on both Android and iPhone, which costs less than two separate apps. Location, camera and push notifications all work the way your customers expect.'
   },
   {
     id: 'custom-software',
     iconKey: 'Code',
-    title: 'Custom ERP / CRM',
-    shortDesc: 'Tailored software, inventory, and GST-ready billing solutions.',
+    title: 'Billing, ERP and CRM software',
+    shortDesc: 'GST-ready billing, stock and customer records, shaped around how you already work.',
     fullDesc:
-      "Off-the-shelf software doesn't always fit. We develop bespoke ERPs, CRM systems, and billing software that integrate seamlessly with your workflows, automating manual tasks and providing deep insights into your daily operations."
+      'When ready-made software does not fit, we build your own: GST-ready billing, inventory, customer records and the reports you ask for every week. It follows your process, so your team does not have to learn someone else\u2019s.',
+    estimate: 'webapp'
   },
   {
     id: 'ui-ux',
     iconKey: 'PenTool',
-    title: 'UI/UX Design',
-    shortDesc: 'Intuitive, user-centered design solutions that enhance engagement.',
+    title: 'Design',
+    shortDesc: 'Screens you can click through and correct before anyone writes code.',
     fullDesc:
-      'Our design process puts the user first. We create wireframes, prototypes, and high-fidelity designs that are not only visually stunning but also highly intuitive, reducing friction and increasing conversion rates for Indian consumers.'
+      'We sketch the screens, turn them into a prototype you can tap through, and change it with you until it feels right. Changing a drawing is cheap. Changing finished software is not.'
   },
   {
     id: 'cloud-services',
     iconKey: 'Server',
-    title: 'Cloud & DevOps',
-    shortDesc: 'Scalable cloud architecture, AWS migration, and server management.',
+    title: 'Cloud and hosting',
+    shortDesc: 'Moving to AWS, Azure or Google Cloud, and keeping the monthly bill under control.',
     fullDesc:
-      'Modernize your infrastructure. We assist with AWS, Azure, and Google Cloud migrations to ensure your app can handle sudden traffic spikes without crashing, while keeping monthly server costs optimized.'
+      'We move your software to AWS, Azure or Google Cloud, set it up to cope with a festival rush, and watch the monthly bill so you pay for what you use.'
   },
   {
     id: 'cybersecurity',
     iconKey: 'Shield',
-    title: 'Security Audits',
-    shortDesc: 'Comprehensive security assessments to protect customer data.',
+    title: 'Security checks',
+    shortDesc: 'We test your software for weak spots before someone else finds them.',
     fullDesc:
-      'Protect your business from evolving threats. We conduct thorough vulnerability assessments and penetration testing to safeguard your user data, preventing data leaks and maintaining absolute customer trust.'
+      'We test your website or app the way an attacker would, then give you a list of what we found, how serious each problem is and how to fix it.'
   }
 ];
 
 export const PORTFOLIO = [
   {
     id: 'swadeshi-emart',
+    figure: '60%',
+    figureText: 'less time to load a page, and no downtime through the Diwali sale',
     title: 'Swadeshi E-Mart',
     category: 'E-Commerce',
-    image:
-      'https://images.unsplash.com/photo-1601985705806-5b9a71f6004f?auto=format&fit=crop&q=80&w=800',
     desc: 'A fully custom e-commerce platform built for a prominent retail chain, handling over 10,000 daily transactions.',
     problem:
       'The client was using a legacy platform that crashed during festive sales and offered a poor mobile experience, resulting in high cart abandonment rates.',
@@ -93,10 +97,10 @@ export const PORTFOLIO = [
   },
   {
     id: 'aarogya-connect',
+    figure: '50,000+',
+    figureText: 'rural patients connected to specialist doctors by video',
     title: 'Aarogya Connect',
     category: 'HealthTech',
-    image:
-      'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?auto=format&fit=crop&q=80&w=800',
     desc: 'A telemedicine app connecting rural patients with urban doctors, featuring secure video consultations and digital prescriptions.',
     problem:
       'Patients in remote areas lacked access to specialist doctors. Existing solutions consumed too much bandwidth for rural 3G/4G networks.',
@@ -108,10 +112,10 @@ export const PORTFOLIO = [
   },
   {
     id: 'logitrack-pro',
+    figure: '15%',
+    figureText: 'faster deliveries across 200+ trucks, and about ₹2.5 lakh less spent on fuel each month',
     title: 'LogiTrack Solutions',
     category: 'Logistics',
-    image:
-      'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=800',
     desc: 'A GPS-enabled fleet tracking and route optimization software reducing fuel costs significantly.',
     problem:
       'The logistics company had no real-time visibility into their fleet of 200+ trucks, leading to route inefficiencies and high fuel expenditures.',
@@ -144,25 +148,27 @@ export const TESTIMONIALS = [
   }
 ];
 
+export const PROJECTS_DELIVERED = '150+';
+
 export const FAQS = [
   {
-    question: 'Do you provide post-launch support and maintenance?',
+    question: 'Do you look after the software once it is live?',
     answer:
-      'Yes! We provide 3 to 6 months of free technical support (AMC) after project delivery to ensure everything runs smoothly. After that, we offer affordable annual maintenance contracts.'
+      'Yes. You get 3 to 6 months of free technical support after delivery, bug fixes included. After that you can take a yearly maintenance contract if you want one.'
   },
   {
-    question: 'Will I own the source code of my application?',
+    question: 'Will I own the source code?',
     answer:
-      'Absolutely. Once the final payment is cleared, 100% ownership of the source code and intellectual property is transferred to you. No vendor lock-in.'
+      'Yes. Once the final payment is cleared, the source code and all rights to it are yours. You can take it to any other developer.'
   },
   {
-    question: 'Are there any hidden charges in your pricing?',
+    question: 'Can the price change halfway through?',
     answer:
-      'No. We believe in complete transparency. We provide a detailed Statement of Work (SOW) before starting, outlining exact costs. Any additional features requested later are quoted separately.'
+      'Not for the work we agreed. Before we start you get a written scope with the exact cost. If you ask for something new later, we quote it separately and you decide.'
   },
   {
-    question: 'Do you integrate Indian payment gateways like Razorpay, PhonePe, or Paytm?',
+    question: 'Can my customers pay with UPI?',
     answer:
-      'Yes, we specialize in seamless integration of all major Indian payment gateways, including direct UPI intent flows, to ensure your customers have a smooth checkout experience.'
+      'Yes. We connect Razorpay, PhonePe, Paytm and other Indian payment gateways, including payments that open the customer\u2019s UPI app directly.'
   }
 ];
