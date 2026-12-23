@@ -176,8 +176,8 @@ button { cursor: pointer; }
 
 /* Estimator */
 .est { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); border-radius: var(--r-frame); overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
-.est form { padding: clamp(1.4rem, 3.5vw, 3rem); display: grid; gap: var(--s6); align-content: center; }
-.est .total { background: var(--deep); color: var(--deep-text); padding: clamp(1.4rem, 3.5vw, 3rem); display: grid; gap: var(--s5); align-content: center; }
+.est form { padding: clamp(1.4rem, 3.5vw, 3rem); display: grid; gap: var(--s6); align-content: start; }
+.est .total { background: var(--deep); color: var(--deep-text); padding: clamp(1.4rem, 3.5vw, 3rem); display: grid; gap: var(--s5); align-content: start; }
 .est .sum { font-size: clamp(2.9rem, 5.4vw, 4.6rem); font-weight: 600; font-stretch: 110%; line-height: 1; letter-spacing: -0.03em; }
 .est .total .btn { background: #ff8a1f; color: #10261c; justify-self: start; }
 .est .total .btn:hover { background: #ffa04a; }
