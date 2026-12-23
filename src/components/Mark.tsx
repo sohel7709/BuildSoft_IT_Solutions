@@ -32,15 +32,17 @@ export default function Mark() {
 export function Slice({ filled, of = 8 }: { filled: number; of?: number }) {
   const step = 360 / of;
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <svg className="slice" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <circle cx="50" cy="50" r="47.5" fill="none" stroke="var(--warm)" strokeWidth="3" />
-      {Array.from({ length: of }, (_, i) => (
-        <path
-          key={i}
-          d={segment(50, 50, 41, -90 + i * step, -90 + (i + 1) * step, 1.5)}
-          fill={i < filled ? 'var(--warm)' : 'var(--deep-line)'}
-        />
-      ))}
+      {Array.from({ length: of }, (_, i) => {
+        const d = segment(50, 50, 41, -90 + i * step, -90 + (i + 1) * step, 1.5);
+        return (
+          <g key={i}>
+            <path d={d} fill="var(--deep-line)" />
+            {i < filled && <path className="on" d={d} fill="var(--warm)" style={{ '--s': i } as React.CSSProperties} />}
+          </g>
+        );
+      })}
     </svg>
   );
 }

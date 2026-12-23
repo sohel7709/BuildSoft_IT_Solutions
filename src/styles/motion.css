@@ -1,0 +1,116 @@
+/* Movement. Everything here is off unless <html> has the "anim" class, which index.html adds
+   only when the visitor's device allows animation. Only transform, opacity and filter move. */
+
+/* Headings come into focus word by word */
+.word { display: inline-block; }
+.anim h1 .word { animation: focus 900ms var(--ease) backwards; animation-delay: calc(var(--i) * 70ms + 60ms); }
+@keyframes focus { from { opacity: 0; transform: translateY(0.35em); filter: blur(10px); } }
+
+/* Opening screen */
+.anim .hero .lead, .anim .page-head .lead { animation: up 800ms var(--ease) 420ms backwards; }
+.anim .hero .try .chips { animation: up 800ms var(--ease) 540ms backwards; }
+.anim .hero .try-fields { animation: open 900ms var(--ease) 660ms backwards; }
+.anim .hero .stage-in { animation: up 1000ms var(--ease) 760ms backwards; }
+@keyframes up { from { opacity: 0; transform: translateY(1.75rem); } }
+@keyframes open { from { opacity: 0; transform: scaleX(0.72); } }
+
+/* The light behind the headline follows the pointer */
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity var(--slow) var(--ease); background: radial-gradient(34rem circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.75), transparent 70%); }
+.dark .hero::before { background: radial-gradient(34rem circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.09), transparent 70%); }
+.hero[data-lit]::before { opacity: 1; }
+
+/* Trade picker: the white thumb slides, and the sample fades across */
+.try .chips { position: relative; }
+.thumb { position: absolute; left: 0; top: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--soft); }
+.anim .thumb { transition: transform 420ms var(--spring), width 420ms var(--spring); }
+.try .chips[data-thumb] .chip input:checked + span { background: none; box-shadow: none; }
+.anim .stage picture.next img { animation: across 750ms var(--ease) backwards; }
+@keyframes across { from { opacity: 0; transform: scale(1.06); } }
+.anim .busy { animation: up 360ms var(--ease) backwards; }
+
+/* Scrolling: each kind of block has its own way in */
+.anim [data-r] { transition: opacity 800ms var(--ease), transform 900ms var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.anim [data-r]:not([data-in]) { opacity: 0; transform: translateY(2.25rem); }
+.anim [data-r='tile']:not([data-in]) { transform: translateY(3rem) scale(0.93); }
+.anim [data-r='side']:not([data-in]) { transform: translateX(-1.75rem); }
+
+/* Stacked in one column, each row arrives on its own, so it should not also wait its turn */
+@media (max-width: 767.98px) { .services li, .faq details, .result, .figs p { --i: 0 !important; } }
+@media (max-width: 599.98px) { .steps li { --i: 0 !important; } }
+
+/* Service icons draw themselves */
+.anim .services svg * { stroke-dasharray: 70; stroke-dashoffset: 0; transition: stroke-dashoffset 1500ms var(--ease) calc(var(--i, 0) * 90ms + 200ms); }
+.anim .services li:not([data-in]) svg * { stroke-dashoffset: 70; }
+.services svg { transition: transform var(--base) var(--spring); }
+.anim .services a:hover svg { transform: scale(1.2) rotate(-6deg); }
+.services h3 { transition: color var(--fast) var(--ease), transform var(--base) var(--ease); }
+.anim .services a:hover h3 { transform: translateX(0.35rem); }
+
+/* Client results lift towards you */
+.result h3 span { transition: text-underline-offset var(--base) var(--ease); }
+.result:hover h3 span { text-underline-offset: 0.35em; }
+.result .fig { transition: transform 500ms var(--spring); transform-origin: 0 100%; }
+.anim .result:hover .fig { transform: scale(1.05); }
+
+/* Project steps: the slices fill in, one after another */
+.slice .on { transform-origin: 50px 50px; transition: opacity 260ms var(--ease), transform 520ms var(--spring); transition-delay: calc(var(--i, 0) * 260ms + var(--s) * 90ms + 200ms); }
+.anim .steps li:not([data-in]) .on { opacity: 0; transform: scale(0.3) rotate(-50deg); }
+
+/* Map: routes run out from Nagpur, then each city lands */
+.route { stroke-dasharray: 1; }
+.anim .map .route { transition: stroke-dashoffset 1100ms var(--ease) calc(var(--i) * 110ms + 250ms); }
+.anim .map:not([data-in]) .route { stroke-dashoffset: 1; }
+.anim .map .city { transition: opacity 400ms var(--ease) calc(var(--i) * 110ms + 900ms); }
+.anim .map:not([data-in]) .city { opacity: 0; }
+.anim .map[data-r]:not([data-in]) { opacity: 1; transform: none; }
+.map .ring { transform-origin: 330px 285px; transition: transform 1400ms var(--ease), opacity 900ms var(--ease); }
+.anim .map:not([data-in]) .ring { transform: scale(0.2); opacity: 0; }
+.map .pulse { opacity: 0; transform-origin: 330px 285px; }
+.anim .map[data-in] .pulse { animation: pulse 1500ms var(--ease) 300ms 2; }
+@keyframes pulse { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(5); } }
+
+/* Questions open and close smoothly where the browser can */
+@supports (interpolate-size: allow-keywords) {
+  .anim .faq { interpolate-size: allow-keywords; }
+  .anim .faq details::details-content { height: 0; overflow: clip; opacity: 0; transition: height var(--base) var(--ease), opacity var(--base) var(--ease), content-visibility var(--base) allow-discrete; }
+  .anim .faq details[open]::details-content { height: auto; opacity: 1; }
+}
+
+/* Moving to another page */
+.anim .page-in { animation: page 420ms var(--ease) backwards; }
+@keyframes page { from { opacity: 0; } }
+
+/* Buttons and phone menu */
+.anim .btn:hover { transform: translateY(-2px); }
+.anim .btn:active { transform: scale(0.96); }
+.anim .top nav.open li { animation: up 480ms var(--ease) backwards; animation-delay: calc(var(--i) * 55ms); }
+.anim .sample .shot img { transition: transform 700ms var(--ease); }
+.anim .sample:hover .shot img { transform: scale(1.04); }
+
+/* The rising sun behind the closing invitation */
+.close { position: relative; overflow: clip; isolation: isolate; }
+.close::before { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -34rem; width: 52rem; height: 52rem; margin-left: -26rem; border-radius: 50%; background: radial-gradient(circle, rgb(255 178 112 / 0.95), rgb(255 190 134 / 0.45) 48%, transparent 70%); }
+.dark .close::before { background: radial-gradient(circle, rgb(255 140 60 / 0.5), rgb(255 140 60 / 0.16) 50%, transparent 70%); }
+.close h2 .word { transition: opacity 800ms var(--ease), transform 900ms var(--ease), filter 800ms var(--ease); transition-delay: calc(var(--i) * 80ms); }
+.anim .close h2[data-r]:not([data-in]) { opacity: 1; transform: none; }
+.anim .close h2:not([data-in]) .word { opacity: 0; transform: translateY(0.4em); filter: blur(10px); }
+
+/* Effects tied to the scroll position itself, for browsers that support them */
+@supports (animation-timeline: view()) {
+  .anim .close { view-timeline: --close; }
+  .anim .close::before { animation: sun linear both; animation-timeline: --close; animation-range: entry 0% cover 60%; }
+  @keyframes sun { from { transform: translateY(24rem) scale(0.7); } }
+
+  /* The main review lights up word by word as you read down */
+  .anim .quotes .lit { view-timeline: --quote; }
+  .anim .quotes .lit .q { animation: light linear both; animation-timeline: --quote; animation-range: cover calc(16% + var(--p) * 30%) cover calc(24% + var(--p) * 30%); }
+  @keyframes light { from { opacity: 0.22; } }
+
+  .anim .sample { view-timeline: --sample; }
+  .anim .sample .shot { animation: slot linear both; animation-timeline: --sample; animation-range: entry 10% cover 48%; }
+  @keyframes slot { from { transform: translateY(32%) scale(0.92); } }
+}
+
+/* On paper nothing waits to be scrolled to */
+@media print { .anim [data-r], .anim .word, .anim .q, .anim .on, .anim .city { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; } }

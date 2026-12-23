@@ -21,7 +21,7 @@ export default function ServicesPage() {
       <div className="wrap">
         <div className="panel">
         {SERVICES.map((s) => (
-            <section className="service" id={s.id} key={s.id}>
+            <section className="service" id={s.id} key={s.id} data-r>
               <div>
                 <ServiceIcon name={s.iconKey} className="icon" />
                 <h2>{s.title}</h2>

@@ -16,6 +16,12 @@
         var t = null;
         try { t = localStorage.getItem('theme'); } catch (e) {}
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        // Animate only where the device allows it, and give up if the page's code never arrives
+        if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var root = document.documentElement;
+          root.classList.add('anim');
+          setTimeout(function () { if (!root.classList.contains('ready')) root.classList.remove('anim'); }, 5000);
+        }
       })();
     </script>
   </head>

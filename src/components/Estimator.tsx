@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { moving, useSeen } from './Motion';
 import { Link } from 'react-router-dom';
 import { estimate, MAX_PAGES, PROJECT_TYPES, rupees, type ProjectType } from '../data/pricing';
 
@@ -26,12 +27,16 @@ function Rolling({ value }: { value: string }) {
 export default function Estimator() {
   const [type, setType] = useState<ProjectType>('static');
   const [pages, setPages] = useState(5);
+  // The price rolls up from zero the first time the card is seen
+  const [zero, setZero] = useState(false);
+  const card = useSeen<HTMLDivElement>(() => setZero(false));
+  useEffect(() => setZero(moving()), []);
   const t = PROJECT_TYPES[type];
   const total = rupees(estimate(type, pages));
   const unit = type === 'webapp' ? 'screens' : 'pages';
 
   return (
-    <div className="est">
+    <div className="est" ref={card}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className="chips">
           <legend>What do you need?</legend>
@@ -57,7 +62,7 @@ export default function Estimator() {
       <div className="total">
         <div>
           <p>Estimated price</p>
-          <p className="sum"><Rolling value={total} /><span className="sr" role="status">{total}</span></p>
+          <p className="sum"><Rolling value={zero ? total.replace(/\d/g, '0') : total} /><span className="sr" role="status">{total}</span></p>
         </div>
         <dl>
           <div><dt>Starting cost</dt><dd>{rupees(t.base)}</dd></div>

@@ -12,7 +12,7 @@ export default function PortfolioPage() {
         <Results />
       </div>
       <div className="wrap">
-        <div className="head mid">
+        <div className="head mid" data-r>
           <h2>Sample websites</h2>
           <p className="lead soft">
             The companies are made up. The sites work, and any of them can carry <Link to="/">your business name</Link>.

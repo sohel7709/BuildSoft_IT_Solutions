@@ -24,34 +24,50 @@ const distance = (lat: number, lon: number) => {
 const KM = 0.27; // svg units per km
 const X = 330;
 const Y = 285;
-const xy = (lat: number, lon: number) => [
-  X + (lon - NAGPUR[1]) * 111.3 * Math.cos(rad(21)) * KM,
-  Y - (lat - NAGPUR[0]) * 111.3 * KM
-];
+const xy = (lat: number, lon: number) => [X + (lon - NAGPUR[1]) * 111.3 * Math.cos(rad(21)) * KM, Y - (lat - NAGPUR[0]) * 111.3 * KM];
 
 /** Cities placed at their true direction and distance from the office. */
 export default function IndiaMap() {
   return (
-    <svg className="map" viewBox="8 -10 684 590" role="img" aria-label={`Straight-line distance from Nagpur: ${CITIES.map(([n, a, o]) => `${n} ${distance(a, o)} km`).join(', ')}`}>
+    <svg
+      className="map"
+      data-r
+      viewBox="8 -10 684 590"
+      role="img"
+      aria-label={`Straight-line distance from Nagpur: ${CITIES.map(([n, a, o]) => `${n} ${distance(a, o)} km`).join(', ')}`}
+    >
       {[500, 1000].map((r) => (
-        <circle key={r} cx={X} cy={Y} r={r * KM} fill="none" stroke="var(--deep-line)" strokeWidth="1.5" />
+        <circle key={r} className="ring" cx={X} cy={Y} r={r * KM} fill="none" stroke="var(--deep-line)" strokeWidth="1.5" />
       ))}
-      <text className="km" x={X} y={Y - 1000 * KM - 8} textAnchor="middle">1,000 km</text>
-      <text className="km" x={X + 500 * KM * 0.71 + 8} y={Y - 500 * KM * 0.71 - 4}>500 km</text>
-      {CITIES.map(([n, lat, lon, side]) => {
+      <text className="km" x={X} y={Y - 1000 * KM - 8} textAnchor="middle">
+        1,000 km
+      </text>
+      <text className="km" x={X + 500 * KM * 0.71 + 8} y={Y - 500 * KM * 0.71 - 4}>
+        500 km
+      </text>
+      {CITIES.map(([n, lat, lon, side], i) => {
         const [x, y] = xy(lat, lon);
         const dx = side === 'start' ? 12 : -12;
         return (
-          <g key={n}>
-            <line x1={X} y1={Y} x2={x} y2={y} stroke="var(--warm)" strokeWidth="1.5" opacity="0.55" />
-            <circle cx={x} cy={y} r="5" fill="var(--deep-text)" />
-            <text x={x + dx} y={y + 2} textAnchor={side}>{n}</text>
-            <text className="km" x={x + dx} y={y + 20} textAnchor={side}>{distance(lat, lon).toLocaleString('en-IN')} km</text>
+          <g key={n} style={{ '--i': i } as React.CSSProperties}>
+            <line className="route" pathLength={1} x1={X} y1={Y} x2={x} y2={y} stroke="var(--warm)" strokeWidth="1.5" opacity="0.55" />
+            <g className="city">
+              <circle cx={x} cy={y} r="5" fill="var(--deep-text)" />
+              <text x={x + dx} y={y + 2} textAnchor={side}>
+                {n}
+              </text>
+              <text className="km" x={x + dx} y={y + 20} textAnchor={side}>
+                {distance(lat, lon).toLocaleString('en-IN')} km
+              </text>
+            </g>
           </g>
         );
       })}
+      <circle className="pulse" cx={X} cy={Y} r="11" fill="none" stroke="var(--warm)" strokeWidth="2" />
       <circle cx={X} cy={Y} r="11" fill="var(--warm)" />
-      <text x={X + 16} y={Y + 30} className="here">Nagpur</text>
+      <text x={X + 16} y={Y + 30} className="here">
+        Nagpur
+      </text>
     </svg>
   );
 }

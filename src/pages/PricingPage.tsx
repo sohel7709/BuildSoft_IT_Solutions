@@ -39,10 +39,10 @@ export default function PricingPage() {
       </div>
       <section className="section">
         <div className="wrap">
-          <div className="head mid">
+          <div className="head mid" data-r>
             <h2>Three ways to pay for a project</h2>
           </div>
-          <div className="panel">
+          <div className="panel" data-r="tile">
             <table className="models">
               <thead>
                 <tr>

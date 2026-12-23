@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import TryIt from '../components/TryIt';
 import Estimator from '../components/Estimator';
+import { Words } from '../components/Motion';
 import { Slice } from '../components/Mark';
 import { ServiceIcon } from './ServicesPage';
 import { Closing, Faq, Results, Reviews } from '../components/Blocks';
@@ -19,7 +20,7 @@ export function Steps() {
   return (
     <ol className="steps">
       {STEPS.map(([title, text], i) => (
-        <li key={title}>
+        <li key={title} data-r style={{ '--i': i } as React.CSSProperties}>
           <Slice filled={(i + 1) * 2} />
           <h3>{title}</h3>
           <p>{text}</p>
@@ -33,7 +34,7 @@ export default function HomePage() {
   return (
     <>
       <TryIt>
-        <h1>See your business on a website we built</h1>
+        <h1><Words>See your business on a website we built</Words></h1>
         <p className="lead">
           BuildSoft makes websites, apps and billing software for companies across India. Pick a sample, type your name, and try the site as your customers would.
         </p>
@@ -41,10 +42,10 @@ export default function HomePage() {
 
       <section className="section">
         <div className="wrap">
-          <div className="head mid"><h2>What we build</h2></div>
+          <div className="head mid" data-r><h2>What we build</h2></div>
           <ul className="services panel">
-            {SERVICES.map((s) => (
-              <li key={s.id}>
+            {SERVICES.map((s, i) => (
+              <li key={s.id} data-r="side" style={{ '--i': i % 3 } as React.CSSProperties}>
                 <Link to={`/services#${s.id}`}>
                   <ServiceIcon name={s.iconKey} />
                   <h3>{s.title}</h3>
@@ -59,7 +60,7 @@ export default function HomePage() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="head mid">
+          <div className="head mid" data-r>
             <h2>What changed for our clients</h2>
           </div>
           <Results />
@@ -68,17 +69,17 @@ export default function HomePage() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="head mid">
+          <div className="head mid" data-r>
             <h2>Work out the price now</h2>
             <p className="lead soft">No form to fill in first. Move the slider and see the number.</p>
           </div>
-          <Estimator />
+          <div data-r="tile"><Estimator /></div>
         </div>
       </section>
 
       <section className="section deep">
         <div className="wrap">
-          <div className="head mid"><h2>How a project runs</h2></div>
+          <div className="head mid" data-r><h2>How a project runs</h2></div>
           <Steps />
         </div>
       </section>
@@ -92,7 +93,7 @@ export default function HomePage() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap two">
-          <h2>Questions people ask first</h2>
+          <h2 data-r>Questions people ask first</h2>
           <Faq />
         </div>
       </section>

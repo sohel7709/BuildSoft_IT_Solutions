@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Closing } from '../components/Blocks';
+import { Count, Words } from '../components/Motion';
 import { PORTFOLIO, TESTIMONIALS } from '../data/content';
 import NotFoundPage from './NotFoundPage';
 
@@ -17,21 +18,21 @@ export default function CaseStudyPage() {
       <section className="deep page-head">
         <div className="wrap">
           <Link className="back" to="/portfolio">All work</Link>
-          <h1>{p.title}</h1>
+          <h1><Words>{p.title}</Words></h1>
           <p className="lead soft">{p.desc}</p>
           <p className="figs" style={{ marginTop: 'var(--s7)' }}>
-            <span><strong>{p.figure}</strong>{p.figureText}</span>
+            <span><strong><Count>{p.figure}</Count></strong>{p.figureText}</span>
           </p>
         </div>
       </section>
       <div className="section">
         <div className="wrap story">
-          <div><h2>The problem</h2><p>{p.problem}</p></div>
-          <div><h2>What we built</h2><p>{p.solution}</p></div>
-          <div><h2>What changed</h2><p>{p.results}</p></div>
-          <div><h2>Built with</h2><p>{p.tech.join(', ')}</p></div>
+          <div data-r><h2>The problem</h2><p>{p.problem}</p></div>
+          <div data-r><h2>What we built</h2><p>{p.solution}</p></div>
+          <div data-r><h2>What changed</h2><p>{p.results}</p></div>
+          <div data-r><h2>Built with</h2><p>{p.tech.join(', ')}</p></div>
           {quote && (
-            <div>
+            <div data-r>
               <h2>{quote.name}<br /><span className="soft" style={{ fontSize: 'var(--t-body)', fontWeight: 400 }}>{quote.role}</span></h2>
               <p>“{quote.text}”</p>
             </div>

@@ -4,6 +4,7 @@ import { BrowserRouter, MemoryRouter } from 'react-router-dom';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/site.css';
+import './styles/motion.css';
 import App from './App';
 
 const root = document.getElementById('root')!;

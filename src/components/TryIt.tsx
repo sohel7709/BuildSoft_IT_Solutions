@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { frameUrl, SAMPLES, sampleUrl, type Trade } from '../data/samples';
+import { moving } from './Motion';
 import { Slice } from './Mark';
 
 /** Below this width the sample shows its own phone layout; above it, a scaled-down desktop. */
@@ -8,6 +9,31 @@ const PHONE = 600;
 const DESKTOP = 1280;
 
 const clean = (s: string) => s.replace(/[^\p{L}\p{N} &'’.,-]/gu, '').trim();
+
+function Shot({ trade, next }: { trade: Trade; next?: boolean }) {
+  const { trade: label } = SAMPLES.find((s) => s.id === trade)!;
+  return (
+    <picture className={next ? 'next' : undefined}>
+      <source media="(max-width: 599.98px)" srcSet={`${import.meta.env.BASE_URL}samples/${trade}-phone.webp`} />
+      <img
+        src={`${import.meta.env.BASE_URL}samples/${trade}.webp`}
+        width={1600}
+        height={1000}
+        alt={`Sample ${label.toLowerCase()} website with a 3D house, made by BuildSoft`}
+        fetchPriority="high"
+      />
+    </picture>
+  );
+}
+
+/** Typed into the empty name box, to show what it is for */
+const EXAMPLES: Record<Trade, string> = {
+  electrical: 'Sharma Electricals',
+  plumbing: 'Patil Plumbing',
+  roofing: 'Nagpur Roofing',
+  solar: 'Surya Solar'
+};
+const TYPE_MS = 65;
 
 export default function TryIt({ children }: { children: React.ReactNode }) {
   const [trade, setTrade] = useState<Trade>('electrical');
@@ -41,6 +67,59 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [url, shown]);
 
+  // The example name types itself again whenever the trade changes
+  const [example, setExample] = useState(EXAMPLES.electrical);
+  const firstExample = useRef(true);
+  useEffect(() => {
+    const full = EXAMPLES[trade];
+    if (!moving()) return setExample(full);
+    setExample('');
+    let n = 0;
+    let timer = 0;
+    const type = () => {
+      setExample(full.slice(0, ++n));
+      if (n < full.length) timer = window.setTimeout(type, TYPE_MS);
+    };
+    timer = window.setTimeout(type, firstExample.current ? 1300 : 150);
+    firstExample.current = false;
+    return () => clearTimeout(timer);
+  }, [trade]);
+
+  // The white thumb sits under the chosen trade
+  const picker = useRef<HTMLFieldSetElement>(null);
+  const [thumb, setThumb] = useState<React.CSSProperties | null>(null);
+  useEffect(() => {
+    const el = picker.current;
+    if (!el) return;
+    const place = () => {
+      const c = el.querySelector<HTMLInputElement>('input:checked')?.parentElement;
+      if (c) setThumb({ width: c.offsetWidth, height: c.offsetHeight, transform: `translate(${c.offsetLeft}px, ${c.offsetTop}px)` });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [trade]);
+
+  // The sample being left stays underneath while the new one fades in
+  const [previous, setPrevious] = useState<Trade | null>(null);
+  const choose = (next: Trade) => {
+    setPrevious(trade);
+    setTrade(next);
+  };
+  const preload = () =>
+    SAMPLES.forEach((s) => {
+      new Image().src = `${import.meta.env.BASE_URL}samples/${s.id}${phone ? '-phone' : ''}.webp`;
+    });
+
+  const light = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || !moving()) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+    e.currentTarget.setAttribute('data-lit', '');
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const n = clean(name);
@@ -69,16 +148,17 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
   const contact = `/contact?sample=${trade}${shown ? `&business=${encodeURIComponent(shown.name)}` : ''}`;
 
   return (
-    <section className="hero" style={{ '--amb': sample.band } as React.CSSProperties}>
+    <section className="hero" style={{ '--amb': sample.band } as React.CSSProperties} onPointerMove={light} onPointerLeave={(e) => e.currentTarget.removeAttribute('data-lit')}>
       <div className="wrap">
         <div className="hero-in">
           {children}
           <form className="try" onSubmit={submit} noValidate>
-            <fieldset className="chips">
+            <fieldset className="chips" ref={picker} data-thumb={thumb ? '' : undefined} onPointerEnter={preload}>
               <legend className="sr">Your trade</legend>
+              {thumb && <span className="thumb" style={thumb} aria-hidden="true" />}
               {SAMPLES.map((s) => (
                 <label className="chip" key={s.id}>
-                  <input type="radio" name="trade" value={s.id} checked={trade === s.id} onChange={() => setTrade(s.id)} />
+                  <input type="radio" name="trade" value={s.id} checked={trade === s.id} onChange={() => choose(s.id)} />
                   <span>{s.trade}</span>
                 </label>
               ))}
@@ -92,7 +172,7 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
                   value={name}
                   maxLength={44}
                   autoComplete="organization"
-                  placeholder="Sharma Electricals"
+                  placeholder={example}
                   aria-invalid={error || undefined}
                   aria-describedby={error ? 'try-err' : undefined}
                   onChange={(e) => {
@@ -117,51 +197,47 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
           </form>
         </div>
 
-        <div className="browser" ref={frame}>
-          <div className="browser-bar">
-            <strong>{title}</strong>
-            <div className="row">
-              {shown && (
-                <button type="button" onClick={copy}>
-                  {copied ? 'Link copied' : 'Copy link'}
-                </button>
-              )}
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                Open<span className="long"> full page</span>
-              </a>
+        <div className="stage-in">
+          <div className="browser" ref={frame}>
+            <div className="browser-bar">
+              <strong>{title}</strong>
+              <div className="row">
+                {shown && (
+                  <button type="button" onClick={copy}>
+                    {copied ? 'Link copied' : 'Copy link'}
+                  </button>
+                )}
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  Open<span className="long"> full page</span>
+                </a>
+              </div>
             </div>
-          </div>
-          <div className="stage" ref={stage}>
-            <picture>
-              <source media="(max-width: 599.98px)" srcSet={`${import.meta.env.BASE_URL}samples/${trade}-phone.webp`} />
-              <img
-                src={`${import.meta.env.BASE_URL}samples/${trade}.webp`}
-                width={1600}
-                height={1000}
-                alt={`Sample ${sample.trade.toLowerCase()} website with a 3D house, made by BuildSoft`}
-                fetchPriority="high"
-              />
-            </picture>
-            {shown && box.w > 0 && (
-              <iframe
-                key={url}
-                src={frameUrl(trade, shown.name, shown.city)}
-                title={`Sample website for ${shown.name}`}
-                className={status === 'ready' ? '' : 'wait'}
-                onLoad={() => setStatus('ready')}
-                style={{ width: phone ? box.w : DESKTOP, height: box.h / scale, transform: `scale(${scale})` }}
-              />
-            )}
-            {(status === 'loading' || status === 'slow') && (
-              <p className="busy" role="status">
-                <Slice filled={3} />
-                {status === 'slow' ? 'This is taking a while. You can also open the full page above.' : `Putting ${shown?.name} on the site`}
-              </p>
-            )}
+            <div className="stage" ref={stage}>
+              {previous && previous !== trade && <Shot trade={previous} />}
+              <React.Fragment key={trade}>
+                <Shot trade={trade} next={previous !== null} />
+              </React.Fragment>
+              {shown && box.w > 0 && (
+                <iframe
+                  key={url}
+                  src={frameUrl(trade, shown.name, shown.city)}
+                  title={`Sample website for ${shown.name}`}
+                  className={status === 'ready' ? '' : 'wait'}
+                  onLoad={() => setStatus('ready')}
+                  style={{ width: phone ? box.w : DESKTOP, height: box.h / scale, transform: `scale(${scale})` }}
+                />
+              )}
+              {(status === 'loading' || status === 'slow') && (
+                <p className="busy" role="status">
+                  <Slice filled={3} />
+                  {status === 'slow' ? 'This is taking a while. You can also open the full page above.' : `Putting ${shown?.name} on the site`}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="after-try">
+        <div className="after-try" data-r>
           <p>
             {status === 'ready'
               ? 'This one is a sample. Yours would have your own services, prices, photos and phone number.'

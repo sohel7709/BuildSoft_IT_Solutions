@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, MessageCircle, Moon, Sun, X } from 'lucide-react';
 import Mark from './Mark';
 import { COMPANY_INFO as C, telLink, waLink } from '../data/content';
+import { useReveals } from './Motion';
 import { metaFor } from '../data/seo';
 
 const NAV = [
@@ -56,8 +57,8 @@ function Header() {
         </Link>
         <nav id="nav" aria-label="Main" className={open ? 'open' : ''}>
           <ul>
-            {NAV.map(([to, label]) => (
-              <li key={to}>
+            {NAV.map(([to, label], i) => (
+              <li key={to} style={{ '--i': i } as React.CSSProperties}>
                 <NavLink to={to} onClick={() => setOpen(false)}>{label}</NavLink>
               </li>
             ))}
@@ -126,6 +127,10 @@ function Footer() {
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { pathname, hash } = useLocation();
   const first = useRef(true);
+  const start = useRef(pathname);
+  const moved = useRef(false);
+  if (pathname !== start.current) moved.current = true;
+  useReveals(pathname);
   const [scrolled, setScrolled] = useState(false);
 
   // The chat button waits until the visitor has moved past the first screen
@@ -151,7 +156,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
-      <main id="main" tabIndex={-1} style={{ outline: 'none' }}>{children}</main>
+      <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
+        <div key={pathname} className={moved.current ? 'page-in' : undefined}>{children}</div>
+      </main>
       <Footer />
       {pathname !== '/contact' && (
         <a className={scrolled ? 'wa' : 'wa away'} href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp" title="Message us on WhatsApp">
