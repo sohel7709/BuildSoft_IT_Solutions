@@ -1,7 +1,7 @@
 /* The first screen. The backgrounds are single frames of the film: shut while it loads, open if it will not play. */
 .film { position: relative; background: #06202a; color: #fff; --p: 0; --rise: 0%; }
 .film-pin { position: sticky; top: 3.75rem; height: calc(100svh - 3.75rem); min-height: 34rem; overflow: hidden; background: #06202a url('../film/laptop-open.webp') 50% var(--rise) / cover no-repeat; }
-.anim:not(.still) .film { height: 270svh; }
+.anim:not(.still) .film:not([data-state='failed']) { height: 270svh; }
 .anim:not(.still) .film:not([data-state='failed']) .film-pin { background-image: url('../film/laptop-shut.webp'); }
 @media (max-aspect-ratio: 4/5) {
   .film-pin { background-image: url('../film/phone-open.webp'); }

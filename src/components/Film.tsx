@@ -43,18 +43,26 @@ export default function Film({ children }: { children: React.ReactNode }) {
     if (!shape) return;
     const stop = new AbortController();
     let blob = '';
+    let late = 0;
     setState('waiting');
     fetch(shape === 'tall' ? tall : wide, { signal: stop.signal })
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((b) => {
         blob = URL.createObjectURL(b);
-        if (video.current) video.current.src = blob;
+        const v = video.current;
+        if (!v) return;
+        // Safari loads nothing until told to, and only plays by itself when muted
+        v.muted = true;
+        v.src = blob;
+        v.load();
+        late = window.setTimeout(() => v.readyState < 2 && setState('failed'), 5000);
       })
       .catch(() => {
         if (!stop.signal.aborted) setState('failed');
       });
     return () => {
       stop.abort();
+      clearTimeout(late);
       if (blob) URL.revokeObjectURL(blob);
     };
   }, [shape]);
@@ -85,7 +93,12 @@ export default function Film({ children }: { children: React.ReactNode }) {
       if (!started || v.readyState < 2) return;
       if (!opened && !byHand && p < 0.01) {
         at = v.currentTime;
-        if (at >= open - 0.02) { v.pause(); opened = true; setState('open'); }
+        if (at >= open - 0.02) {
+          v.pause();
+          if (at > open + 0.1) v.currentTime = at = open;
+          opened = true;
+          setState('open');
+        }
         return;
       }
       if (!v.paused) v.pause();
@@ -124,7 +137,7 @@ export default function Film({ children }: { children: React.ReactNode }) {
     <section className="film" ref={section} data-state={state} data-paused={paused || undefined}>
       <div className="film-pin">
         <div className="film-move" aria-hidden="true">
-          <video ref={video} muted playsInline preload="none" tabIndex={-1} />
+          <video ref={video} muted playsInline preload="auto" tabIndex={-1} />
           {shape && state === 'open' && SCREENS[shape].map((src, i) => <img key={src} src={src} alt="" className={resting && screen === i + 1 ? 'on' : undefined} />)}
         </div>
         <div className="wrap film-text">{children}</div>
