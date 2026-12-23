@@ -6,7 +6,7 @@ export type Sample = {
   company: string;
   title: string;
   desc: string;
-  /** Band colours, taken from each sample's own palette */
+  /** Tile and hero light, picked to suit each sample */
   band: string;
   ink: string;
   paper: string;
@@ -23,7 +23,7 @@ export const SAMPLES: Sample[] = [
     company: 'Quillmoor Electric',
     title: 'Flip a breaker and the room goes dark',
     desc: 'A 3D house with working switches, a calculator that checks whether the main panel can take a car charger, and a bookings page for the electrician.',
-    band: '#ecd9ea',
+    band: '#d8dcf1',
     ink: '#2f2148',
     paper: '#ffffff'
   },
@@ -33,8 +33,8 @@ export const SAMPLES: Sample[] = [
     company: 'Tallowmere Plumbing',
     title: 'Turn on a tap and follow the water',
     desc: 'The house is cut open so you can see every pipe. A drip calculator shows what one leaking tap wastes in a year.',
-    band: '#d5e6da',
-    ink: '#12382a',
+    band: '#d3e8e4',
+    ink: '#0b3a38',
     paper: '#ffffff'
   },
   {
@@ -43,7 +43,7 @@ export const SAMPLES: Sample[] = [
     company: 'Corvane Roofing',
     title: 'See the roof in sun, rain and snow',
     desc: 'Scroll and the roof comes apart layer by layer, so customers see what they pay for. A slider works out the size of their own roof.',
-    band: '#dfe2e1',
+    band: '#d9e2e8',
     ink: '#253036',
     paper: '#ffffff'
   },
@@ -53,7 +53,7 @@ export const SAMPLES: Sample[] = [
     company: 'Heliora Solar',
     title: 'Drag the sun and watch the power change',
     desc: 'The house makes more or less power as the sun moves. A customer enters their monthly bill and sees how many panels would cover it.',
-    band: '#ffe7a6',
+    band: '#fde9bd',
     ink: '#1a2030',
     paper: '#ffffff'
   }

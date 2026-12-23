@@ -7,8 +7,8 @@ export default function BlogPage() {
   return (
     <>
       <PageHead title="Articles">Plain advice on software for businesses in India.</PageHead>
-      <div className="wrap" style={{ paddingBottom: 'var(--s9)' }}>
-        <div className="posts">
+      <div className="wrap">
+        <div className="posts panel">
           {BLOG_POSTS.map((p) => (
             <Link to={`/blog/${p.id}`} key={p.id}>
               <h2>{p.title}</h2>

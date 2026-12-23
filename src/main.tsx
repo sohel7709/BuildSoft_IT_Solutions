@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter, MemoryRouter } from 'react-router-dom';
-import '@fontsource-variable/anek-latin/wdth.css';
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/site.css';
 import App from './App';

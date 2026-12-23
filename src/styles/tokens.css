@@ -1,81 +1,93 @@
-/* Every colour, size and duration on the site comes from here. */
+/* Every colour, size and duration on the site comes from here.
+   The page moves through four moods: cool dusk (calm) at the top, lagoon (trust)
+   on anything you can press, sage (balance) at the price, dawn (warmth) at the invitation. */
 :root {
   color-scheme: light;
 
-  /* Nagpur is the orange city: fruit, leaf, and paper */
-  --field: #ff8a1f;          /* the orange that fills the hero and closing band */
-  --field-text: #10261c;
-  --field-soft: #ffb066;
-  --bg: #ffffff;
-  --bg-tint: #eef5ef;
+  --bg: #f4f6f7;             /* mist: the quiet canvas */
+  --bg-tint: #e9eef0;
   --surface: #ffffff;
-  --deep: #12382a;           /* dark green band */
-  --deep-text: #eaf5ec;
-  --deep-soft: #a9c9b4;
-  --deep-line: #2b5a45;
-  --text: #10261c;
-  --text-soft: #46594e;
-  --line: #cbd9ce;
-  --line-strong: #6f8577;
-  --link: #a84700;
-  --action: #12382a;
-  --action-hover: #1c5540;
-  --action-text: #ffffff;
-  --slice: #ff8a1f;
-  --slice-dim: #d3e0d6;
-  --negative: #b3261e;
-  --positive: #1c6b45;
-  --focus: #10261c;
+  --text: #0f1b21;
+  --text-soft: #52616a;
+  --line: rgb(15 27 33 / 0.1);
+  --line-strong: #78878f;
 
-  --font: 'Anek Latin Variable', 'Anek Latin', system-ui, sans-serif;
+  --action: #00667a;         /* lagoon: the only button and link colour */
+  --action-hover: #00505f;
+  --action-text: #ffffff;
+  --link: #00667a;
+  --focus: #00667a;
+
+  --dusk: #d8dcf1;           /* the hero starts here and follows the chosen trade */
+  --sage: #dcebe0;
+  --sage-soft: #47604f;
+  --sage-line: rgb(15 27 33 / 0.14);
+  --dawn: #ffe2cd;
+  --dawn-deep: #ffd0ad;
+
+  --deep: #06262e;           /* night lagoon */
+  --deep-text: #eef6f7;
+  --deep-soft: #a4c0c7;
+  --deep-line: #245059;
+
+  --warm: #ffa25e;           /* the logo and small progress marks */
+  --slice: #f07f26;
+  --negative: #b3261e;
+
+  --nav: rgb(244 246 247 / 0.86);
+
+  --font: 'Inter Site', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --t-meta: 0.875rem;
   --t-body: 1.0625rem;
-  --t-lead: clamp(1.15rem, 0.35vw + 1.05rem, 1.35rem);
-  --t-h3: clamp(1.3rem, 0.6vw + 1.15rem, 1.65rem);
-  --t-h2: clamp(1.9rem, 2.2vw + 1.2rem, 3.2rem);
-  --t-h1: clamp(2.35rem, 4.6vw + 1rem, 5.1rem);
+  --t-lead: clamp(1.15rem, 0.45vw + 1.02rem, 1.4rem);
+  --t-h3: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem);
+  --t-h2: clamp(2rem, 2.7vw + 1.1rem, 3.5rem);
+  --t-h1: clamp(2.6rem, 5vw + 1rem, 5.25rem);
 
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem;
-  --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: clamp(4rem, 8vw, 7rem);
+  --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: clamp(4.5rem, 10vw, 9rem);
 
-  --r-control: 10px;
-  --r-frame: 18px;
-  --lift: 0 28px 60px -24px rgb(16 38 28 / 0.45);
+  --r-control: 14px;
+  --r-pill: 99px;
+  --r-tile: clamp(22px, 2.4vw, 32px);
+  --lift: 0 1px 0 rgb(15 27 33 / 0.04), 0 40px 80px -30px rgb(15 27 33 / 0.28);
+  --soft: 0 1px 2px rgb(15 27 33 / 0.04), 0 12px 32px -12px rgb(15 27 33 / 0.07);
 
   --fast: 160ms;
   --base: 280ms;
-  --slow: 620ms;
+  --slow: 700ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  --wide: 80rem;
+  --wide: 76rem;
   --gutter: clamp(1.15rem, 4vw, 2.75rem);
 }
 
 :root.dark {
   color-scheme: dark;
-  --field: #123c2b;
-  --field-text: #ffe9d2;
-  --field-soft: #1d5540;
-  --bg: #0b1812;
-  --bg-tint: #10231a;
-  --surface: #152c21;
-  --deep: #15352a;
-  --deep-text: #e6f2e9;
-  --deep-soft: #a9c9b4;
-  --deep-line: #335c49;
-  --text: #e9f3eb;
-  --text-soft: #a9bfb0;
-  --line: #28432f;
-  --line-strong: #6d8c78;
-  --link: #ffa04a;
-  --action: #ff8a1f;
-  --action-hover: #ffa04a;
-  --action-text: #10261c;
-  --slice-dim: #29473a;
+  --bg: #0a1216;
+  --bg-tint: #101b20;
+  --surface: #142127;
+  --text: #edf3f5;
+  --text-soft: #a3b3ba;
+  --line: rgb(237 243 245 / 0.13);
+  --line-strong: #71838b;
+  --action: #83d2e0;
+  --action-hover: #a5e0ea;
+  --action-text: #062029;
+  --link: #83d2e0;
+  --focus: #83d2e0;
+  --sage: #1a3026;
+  --sage-soft: #a9c4b3;
+  --sage-line: rgb(237 243 245 / 0.16);
+  --dawn: #2e2019;
+  --dawn-deep: #45291a;
+  --deep: #0c2a33;
+  --deep-line: #2b5660;
+  --slice: #ffa25e;
   --negative: #ff9c92;
-  --positive: #7fd6a4;
-  --focus: #ffb066;
-  --lift: 0 28px 60px -24px rgb(0 0 0 / 0.8);
+  --nav: rgb(10 18 22 / 0.86);
+  --lift: 0 40px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --soft: inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 
 @media (prefers-reduced-motion: reduce) {

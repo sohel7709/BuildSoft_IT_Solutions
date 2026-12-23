@@ -33,12 +33,12 @@ export function Slice({ filled, of = 8 }: { filled: number; of?: number }) {
   const step = 360 / of;
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <circle cx="50" cy="50" r="47.5" fill="none" stroke="#ff8a1f" strokeWidth="3" />
+      <circle cx="50" cy="50" r="47.5" fill="none" stroke="var(--warm)" strokeWidth="3" />
       {Array.from({ length: of }, (_, i) => (
         <path
           key={i}
           d={segment(50, 50, 41, -90 + i * step, -90 + (i + 1) * step, 1.5)}
-          fill={i < filled ? '#ff8a1f' : 'var(--deep-line)'}
+          fill={i < filled ? 'var(--warm)' : 'var(--deep-line)'}
         />
       ))}
     </svg>

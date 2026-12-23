@@ -32,7 +32,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="section tint">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap two">
           <h2>What we hold ourselves to</h2>
           <div className="prose">
@@ -43,7 +43,7 @@ export default function AboutPage() {
         </div>
       </section>
       <section className="section deep">
-        <div className="wrap"><div className="head"><h2>How a project runs</h2></div><Steps /></div>
+        <div className="wrap"><div className="head mid"><h2>How a project runs</h2></div><Steps /></div>
       </section>
       <Closing title="Talk to us in Nagpur" text={`${C.address}, ${C.city}.`} />
     </>

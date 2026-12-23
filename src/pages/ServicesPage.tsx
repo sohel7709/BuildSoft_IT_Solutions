@@ -7,19 +7,23 @@ import { estimate, rupees } from '../data/pricing';
 
 const ICONS = { Globe, Smartphone, Code, PenTool, Server, Shield };
 
+export function ServiceIcon({ name, className }: { name: keyof typeof ICONS; className?: string }) {
+  const Icon = ICONS[name];
+  return <Icon className={className} aria-hidden="true" strokeWidth={1.6} />;
+}
+
 export default function ServicesPage() {
   return (
     <>
       <PageHead title="Software that fits how you already work">
         Most projects need two or three of these. Tell us the problem and we’ll say which ones, and which you can skip.
       </PageHead>
-      <div className="wrap" style={{ paddingBottom: 'var(--s9)' }}>
-        {SERVICES.map((s) => {
-          const Icon = ICONS[s.iconKey];
-          return (
+      <div className="wrap">
+        <div className="panel">
+        {SERVICES.map((s) => (
             <section className="service" id={s.id} key={s.id}>
               <div>
-                <Icon className="icon" aria-hidden="true" strokeWidth={1.6} />
+                <ServiceIcon name={s.iconKey} className="icon" />
                 <h2>{s.title}</h2>
               </div>
               <div className="body">
@@ -32,8 +36,8 @@ export default function ServicesPage() {
                 <Link className="btn line" to={`/contact?service=${s.id}`}>Ask about {s.title.charAt(0).toLowerCase() + s.title.slice(1).replace('Billing', 'billing')}</Link>
               </div>
             </section>
-          );
-        })}
+        ))}
+        </div>
       </div>
       <Closing />
     </>

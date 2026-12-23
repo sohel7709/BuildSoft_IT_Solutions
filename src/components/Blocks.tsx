@@ -5,7 +5,7 @@ import { FAQS, PORTFOLIO, TESTIMONIALS, waLink } from '../data/content';
 
 export function PageHead({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="page-head">
+    <div className="page-head mid">
       <div className="wrap">
         <h1>{title}</h1>
         {children && <p className="lead">{children}</p>}
@@ -16,11 +16,11 @@ export function PageHead({ title, children }: { title: string; children?: React.
 
 export function Closing({ title = 'Tell us what you need', text = 'The first conversation is free, and you get a written estimate after it.' }) {
   return (
-    <section className="field close">
+    <section className="close">
       <div className="wrap">
         <div>
           <h2>{title}</h2>
-          <p className="lead" style={{ marginTop: '1rem' }}>{text}</p>
+          <p className="lead" style={{ marginTop: '1.25rem' }}>{text}</p>
         </div>
         <div className="row">
           <Link className="btn" to="/contact">Describe your project</Link>
@@ -71,7 +71,7 @@ export function Reviews() {
 
 export function Faq() {
   return (
-    <div className="faq">
+    <div className="faq panel">
       {FAQS.map((f) => (
         <details key={f.question}>
           <summary>{f.question}<Plus aria-hidden="true" /></summary>

@@ -43,14 +43,14 @@ export default function IndiaMap() {
         const dx = side === 'start' ? 12 : -12;
         return (
           <g key={n}>
-            <line x1={X} y1={Y} x2={x} y2={y} stroke="#ff8a1f" strokeWidth="1.5" opacity="0.55" />
+            <line x1={X} y1={Y} x2={x} y2={y} stroke="var(--warm)" strokeWidth="1.5" opacity="0.55" />
             <circle cx={x} cy={y} r="5" fill="var(--deep-text)" />
             <text x={x + dx} y={y + 2} textAnchor={side}>{n}</text>
             <text className="km" x={x + dx} y={y + 20} textAnchor={side}>{distance(lat, lon).toLocaleString('en-IN')} km</text>
           </g>
         );
       })}
-      <circle cx={X} cy={Y} r="11" fill="#ff8a1f" />
+      <circle cx={X} cy={Y} r="11" fill="var(--warm)" />
       <text x={X + 16} y={Y + 30} className="here">Nagpur</text>
     </svg>
   );

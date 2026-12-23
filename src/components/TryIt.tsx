@@ -69,78 +69,109 @@ export default function TryIt({ children }: { children: React.ReactNode }) {
   const contact = `/contact?sample=${trade}${shown ? `&business=${encodeURIComponent(shown.name)}` : ''}`;
 
   return (
-    <>
-      <div className="hero-in">
-        {children}
-        <form className="try" onSubmit={submit} noValidate>
-          <fieldset className="chips">
-            <legend>Your trade</legend>
-            {SAMPLES.map((s) => (
-              <label className="chip" key={s.id}>
-                <input type="radio" name="trade" value={s.id} checked={trade === s.id} onChange={() => setTrade(s.id)} />
-                <span>{s.trade}</span>
-              </label>
-            ))}
-          </fieldset>
-          <div className="try-fields">
-            <div>
-              <label htmlFor="try-name">Business name</label>
-              <input
-                id="try-name" ref={nameInput} value={name} maxLength={44} autoComplete="organization" placeholder="Sharma Electricals"
-                aria-invalid={error || undefined} aria-describedby={error ? 'try-err' : undefined}
-                onChange={(e) => { setName(e.target.value); setError(false); }}
+    <section className="hero" style={{ '--amb': sample.band } as React.CSSProperties}>
+      <div className="wrap">
+        <div className="hero-in">
+          {children}
+          <form className="try" onSubmit={submit} noValidate>
+            <fieldset className="chips">
+              <legend className="sr">Your trade</legend>
+              {SAMPLES.map((s) => (
+                <label className="chip" key={s.id}>
+                  <input type="radio" name="trade" value={s.id} checked={trade === s.id} onChange={() => setTrade(s.id)} />
+                  <span>{s.trade}</span>
+                </label>
+              ))}
+            </fieldset>
+            <div className="try-fields">
+              <div>
+                <label htmlFor="try-name">Business name</label>
+                <input
+                  id="try-name"
+                  ref={nameInput}
+                  value={name}
+                  maxLength={44}
+                  autoComplete="organization"
+                  placeholder="Sharma Electricals"
+                  aria-invalid={error || undefined}
+                  aria-describedby={error ? 'try-err' : undefined}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError(false);
+                  }}
+                />
+              </div>
+              <div>
+                <label htmlFor="try-city">City (optional)</label>
+                <input id="try-city" value={city} maxLength={30} autoComplete="address-level2" placeholder="Nagpur" onChange={(e) => setCity(e.target.value)} />
+              </div>
+              <button className="btn" type="submit">
+                Show my website
+              </button>
+            </div>
+            {error && (
+              <p className="err" id="try-err" role="alert">
+                Type your business name first, and we’ll put it on the site.
+              </p>
+            )}
+          </form>
+        </div>
+
+        <div className="browser" ref={frame}>
+          <div className="browser-bar">
+            <strong>{title}</strong>
+            <div className="row">
+              {shown && (
+                <button type="button" onClick={copy}>
+                  {copied ? 'Link copied' : 'Copy link'}
+                </button>
+              )}
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                Open<span className="long"> full page</span>
+              </a>
+            </div>
+          </div>
+          <div className="stage" ref={stage}>
+            <picture>
+              <source media="(max-width: 599.98px)" srcSet={`${import.meta.env.BASE_URL}samples/${trade}-phone.webp`} />
+              <img
+                src={`${import.meta.env.BASE_URL}samples/${trade}.webp`}
+                width={1600}
+                height={1000}
+                alt={`Sample ${sample.trade.toLowerCase()} website with a 3D house, made by BuildSoft`}
+                fetchPriority="high"
               />
-            </div>
-            <div>
-              <label htmlFor="try-city">City (optional)</label>
-              <input id="try-city" value={city} maxLength={30} autoComplete="address-level2" placeholder="Nagpur" onChange={(e) => setCity(e.target.value)} />
-            </div>
-            <button className="btn" type="submit">Show my website</button>
-          </div>
-          {error && <p className="err" id="try-err" role="alert">Type your business name first, and we’ll put it on the site.</p>}
-        </form>
-      </div>
-
-      <div className="browser" ref={frame}>
-        <div className="browser-bar">
-          <strong>{title}</strong>
-          <div className="row">
-            {shown && <button type="button" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>}
-            <a href={url} target="_blank" rel="noopener noreferrer">Open<span className="long"> full page</span></a>
+            </picture>
+            {shown && box.w > 0 && (
+              <iframe
+                key={url}
+                src={frameUrl(trade, shown.name, shown.city)}
+                title={`Sample website for ${shown.name}`}
+                className={status === 'ready' ? '' : 'wait'}
+                onLoad={() => setStatus('ready')}
+                style={{ width: phone ? box.w : DESKTOP, height: box.h / scale, transform: `scale(${scale})` }}
+              />
+            )}
+            {(status === 'loading' || status === 'slow') && (
+              <p className="busy" role="status">
+                <Slice filled={3} />
+                {status === 'slow' ? 'This is taking a while. You can also open the full page above.' : `Putting ${shown?.name} on the site`}
+              </p>
+            )}
           </div>
         </div>
-        <div className="stage" ref={stage}>
-          <picture>
-            <source media="(max-width: 599.98px)" srcSet={`${import.meta.env.BASE_URL}samples/${trade}-phone.webp`} />
-            <img src={`${import.meta.env.BASE_URL}samples/${trade}.webp`} width={1600} height={1000} alt={`Sample ${sample.trade.toLowerCase()} website with a 3D house, made by BuildSoft`} fetchPriority="high" />
-          </picture>
-          {shown && box.w > 0 && (
-            <iframe
-              key={url}
-              src={frameUrl(trade, shown.name, shown.city)}
-              title={`Sample website for ${shown.name}`}
-              className={status === 'ready' ? '' : 'wait'}
-              onLoad={() => setStatus('ready')}
-              style={{ width: phone ? box.w : DESKTOP, height: box.h / scale, transform: `scale(${scale})` }}
-            />
-          )}
-          {(status === 'loading' || status === 'slow') && (
-            <p className="busy" role="status">
-              <Slice filled={3} />
-              {status === 'slow' ? 'This is taking a while. You can also open the full page above.' : `Putting ${shown?.name} on the site`}
-            </p>
-          )}
+
+        <div className="after-try">
+          <p>
+            {status === 'ready'
+              ? 'This one is a sample. Yours would have your own services, prices, photos and phone number.'
+              : 'Not in one of these trades? We design each site around the business, so tell us what yours does.'}
+          </p>
+          <Link className="btn" to={contact}>
+            {status === 'ready' ? 'Ask for a site like this' : 'Tell us about your business'}
+          </Link>
         </div>
       </div>
-
-      <div className="after-try">
-        <p>
-          {status === 'ready'
-            ? 'This one is a sample. Yours would have your own services, prices, photos and phone number.'
-            : 'Not in one of these trades? We design each site around the business, so tell us what yours does.'}
-        </p>
-        <Link className="btn" to={contact}>{status === 'ready' ? 'Ask for a site like this' : 'Tell us about your business'}</Link>
-      </div>
-    </>
+    </section>
   );
 }
