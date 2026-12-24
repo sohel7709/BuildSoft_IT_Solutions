@@ -44,8 +44,8 @@
 .anim .services a:hover h3 { transform: translateX(0.35rem); }
 
 /* Client results lift towards you */
-.result h3 span { transition: text-underline-offset var(--base) var(--ease); }
-.result:hover h3 span { text-underline-offset: 0.35em; }
+.result h3 svg { transition: transform var(--base) var(--spring); }
+.anim .result:hover h3 svg { transform: translateX(0.35rem); }
 .result .fig { transition: transform 500ms var(--spring); transform-origin: 0 100%; }
 .anim .result:hover .fig { transform: scale(1.05); }
 
@@ -98,15 +98,10 @@
   .anim .close::before { animation: sun linear both; animation-timeline: --close; animation-range: entry 0% cover 60%; }
   @keyframes sun { from { transform: translateY(24rem) scale(0.7); } }
 
-  /* The main review lights up word by word as you read down */
-  .anim .quotes .lit { view-timeline: --quote; }
-  .anim .quotes .lit .q { animation: light linear both; animation-timeline: --quote; animation-range: cover calc(16% + var(--p) * 30%) cover calc(24% + var(--p) * 30%); }
-  @keyframes light { from { opacity: 0.22; } }
-
   .anim .sample { view-timeline: --sample; }
   .anim .sample .shot { animation: slot linear both; animation-timeline: --sample; animation-range: entry 10% cover 48%; }
   @keyframes slot { from { transform: translateY(32%) scale(0.92); } }
 }
 
 /* On paper nothing waits to be scrolled to */
-@media print { .anim [data-r], .anim .word, .anim .q, .anim .on, .anim .city { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; } }
+@media print { .anim [data-r], .anim .word, .anim .on, .anim .city { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; } }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { Count, Words } from './Motion';
 import { FAQS, PORTFOLIO, TESTIMONIALS, waLink } from '../data/content';
 
@@ -45,7 +45,7 @@ export function Results() {
             {i === 0 && <p>{p.problem}</p>}
           </div>
           <div>
-            <h3><span>{p.title}</span></h3>
+            <h3>{p.title}<ArrowRight aria-hidden="true" /></h3>
             <p>{p.category}</p>
           </div>
         </Link>
@@ -54,27 +54,12 @@ export function Results() {
   );
 }
 
-/** Text that lights up word by word as it scrolls past. --p runs from 0 to 1 through the text. */
-function Lit({ text }: { text: string }) {
-  const words = text.split(' ');
-  return (
-    <>
-      {words.map((w, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && ' '}
-          <span className="q" style={{ '--p': (i / words.length).toFixed(3) } as React.CSSProperties}>{w}</span>
-        </React.Fragment>
-      ))}
-    </>
-  );
-}
-
 export function Reviews() {
   return (
     <div className="quotes">
       {TESTIMONIALS.map((t, i) => (
-        <figure key={t.name} data-r={i ? '' : undefined} style={{ '--i': i } as React.CSSProperties}>
-          <blockquote className={i ? undefined : 'lit'}>{i ? `“${t.text}”` : <Lit text={`“${t.text}”`} />}</blockquote>
+        <figure key={t.name} data-r style={{ '--i': i } as React.CSSProperties}>
+          <blockquote>“{t.text}”</blockquote>
           <figcaption>
             <strong>{t.name}</strong>
             <span className="soft">{t.role}</span>
