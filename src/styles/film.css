@@ -1,7 +1,7 @@
-/* The first screen. It stops --peek short of the fold, so the top of the next section always shows.
-   The backgrounds are single frames of the film: shut while it loads, open if it will not play. */
-.film { position: relative; background: #06202a; color: #fff; --p: 0; --rise: 0%; --peek: 10rem; }
-.film-pin { position: relative; height: calc(100svh - 3.75rem - var(--peek)); min-height: 34rem; overflow: hidden; background: #06202a url('../film/laptop-open.webp') 50% var(--rise) / cover no-repeat; }
+/* The first screen. The backgrounds are single frames of the film: shut while it loads, open if it will not play. */
+.film { position: relative; background: #06202a; color: #fff; --p: 0; --rise: 0%; }
+.film-pin { position: sticky; top: 3.75rem; height: calc(100svh - 3.75rem); min-height: 34rem; overflow: hidden; background: #06202a url('../film/laptop-open.webp') 50% var(--rise) / cover no-repeat; }
+.anim:not(.still) .film:not([data-state='failed']), .film[data-keep] { height: 270svh; }
 .anim:not(.still) .film:not([data-state='failed']) .film-pin { background-image: url('../film/laptop-shut.webp'); }
 @media (max-aspect-ratio: 4/5) {
   .film-pin { background-image: url('../film/phone-open.webp'); }
@@ -13,7 +13,7 @@
 .film-move img { opacity: 0; transition: opacity 260ms linear; }
 .film-move img.on { opacity: 1; transition-duration: 900ms; }
 
-.film-text { position: relative; display: grid; justify-items: center; text-align: center; gap: clamp(0.75rem, 2.2svh, 1.5rem); padding-top: clamp(1.25rem, 5.5svh, 5rem); opacity: calc(1 - var(--p) * 2.5); }
+.film-text { position: relative; display: grid; justify-items: center; text-align: center; gap: clamp(0.75rem, 2.2svh, 1.5rem); padding-top: clamp(1.25rem, 5.5svh, 5rem); opacity: calc(1 - var(--p) * 5); transform: translateY(calc(var(--p) * -14rem)); }
 .film h1 { font-size: clamp(2.75rem, min(6vw + 0.8rem, 10svh), 5.75rem); }
 .film .lead { max-width: 34rem; color: #dcebee; }
 .film .row { justify-content: center; }
@@ -34,7 +34,6 @@
 .anim .film .lead { animation: up 800ms var(--ease) 420ms backwards; }
 .anim .film .row { animation: up 800ms var(--ease) 540ms backwards; }
 @media (max-aspect-ratio: 4/5) {
-  .film { --peek: 6rem; }
   .film-text { gap: var(--s3); padding-top: clamp(1.25rem, 4svh, 4rem); }
   .film h1 { font-size: clamp(2.5rem, min(11vw, 6.4svh), 5rem); }
   .film .row { flex-wrap: nowrap; gap: 0.6rem; }
@@ -43,6 +42,3 @@
 @media (max-aspect-ratio: 4/5) and (min-width: 600px) {
   .film { --rise: 45%; }
 }
-.film + .hero { padding-top: clamp(2rem, 4vw, 3.5rem); }
-/* Its heading shows below the film from the start, so it does not wait for the scroll to come into focus */
-.film + .hero .focus .word { opacity: 1 !important; transform: none !important; filter: none !important; }

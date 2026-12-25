@@ -18,7 +18,7 @@ const TALL = '(max-aspect-ratio: 4/5)';
 
 /**
  * The first screen: a laptop (a phone, on phones) opens by itself, shows our samples in turn,
- * and moves in towards its screen as the visitor scrolls on to the next section.
+ * and moves in until its screen fills the page as the visitor scrolls.
  */
 export default function Film({ children }: { children: React.ReactNode }) {
   const section = useRef<HTMLElement>(null);
@@ -28,6 +28,12 @@ export default function Film({ children }: { children: React.ReactNode }) {
   const [paused, setPaused] = useState(false);
   const [away, setAway] = useState(false);
   const [screen, setScreen] = useState(0);
+  // If the film fails after the visitor has scrolled, the section keeps its height so the page does not jump
+  const [keep, setKeep] = useState(false);
+  const fail = () => {
+    setKeep(window.scrollY > 0);
+    setState('failed');
+  };
 
   useEffect(() => {
     if (!moving() || document.documentElement.classList.contains('still')) return;
@@ -55,10 +61,10 @@ export default function Film({ children }: { children: React.ReactNode }) {
         v.muted = true;
         v.src = blob;
         v.load();
-        late = window.setTimeout(() => v.readyState < 2 && setState('failed'), 5000);
+        late = window.setTimeout(() => v.readyState < 2 && fail(), 5000);
       })
       .catch(() => {
-        if (!stop.signal.aborted) setState('failed');
+        if (!stop.signal.aborted) fail();
       });
     return () => {
       stop.abort();
@@ -86,8 +92,8 @@ export default function Film({ children }: { children: React.ReactNode }) {
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const box = el.getBoundingClientRect();
-      // The film opens the page, so the distance scrolled is how much of it has gone by
-      const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, box.height)));
+      const pin = el.firstElementChild as HTMLElement;
+      const p = Math.min(1, Math.max(0, (pin.getBoundingClientRect().top - box.top) / Math.max(1, box.height - pin.offsetHeight)));
       el.style.setProperty('--p', p.toFixed(4));
       setAway(p > 0.03);
       if (!started || v.readyState < 2) return;
@@ -112,7 +118,7 @@ export default function Film({ children }: { children: React.ReactNode }) {
       cancelAnimationFrame(raf);
       if (e.isIntersecting) raf = requestAnimationFrame(tick);
     });
-    const failed = () => setState('failed');
+    const failed = () => fail();
     v.addEventListener('loadeddata', start, { once: true });
     v.addEventListener('error', failed);
     io.observe(el);
@@ -134,7 +140,7 @@ export default function Film({ children }: { children: React.ReactNode }) {
   }, [resting, paused]);
 
   return (
-    <section className="film" ref={section} data-state={state} data-paused={paused || undefined}>
+    <section className="film" ref={section} data-state={state} data-keep={keep || undefined} data-paused={paused || undefined}>
       <div className="film-pin">
         <div className="film-move" aria-hidden="true">
           <video ref={video} muted playsInline preload="auto" tabIndex={-1} />
