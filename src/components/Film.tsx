@@ -18,7 +18,7 @@ const TALL = '(max-aspect-ratio: 4/5)';
 
 /**
  * The first screen: a laptop (a phone, on phones) opens by itself, shows our samples in turn,
- * and moves in until its screen fills the page as the visitor scrolls.
+ * and moves in towards its screen as the visitor scrolls on to the next section.
  */
 export default function Film({ children }: { children: React.ReactNode }) {
   const section = useRef<HTMLElement>(null);
@@ -86,8 +86,8 @@ export default function Film({ children }: { children: React.ReactNode }) {
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const box = el.getBoundingClientRect();
-      const pin = el.firstElementChild as HTMLElement;
-      const p = Math.min(1, Math.max(0, (pin.getBoundingClientRect().top - box.top) / Math.max(1, box.height - pin.offsetHeight)));
+      // The film opens the page, so the distance scrolled is how much of it has gone by
+      const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, box.height)));
       el.style.setProperty('--p', p.toFixed(4));
       setAway(p > 0.03);
       if (!started || v.readyState < 2) return;
